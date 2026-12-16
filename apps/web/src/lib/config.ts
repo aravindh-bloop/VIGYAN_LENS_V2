@@ -3,7 +3,7 @@
 // it, e.g. a laptop for testing). The keys stay on the server; the app only knows its address.
 import { Capacitor } from '@capacitor/core';
 
-export const DEFAULT_SERVER = 'https://vigyan-lens.onrender.com';
+export const DEFAULT_SERVER = 'https://vigyan-lens-yce9.onrender.com';
 const BASE = (import.meta.env.VITE_API_BASE || (Capacitor.isNativePlatform() ? DEFAULT_SERVER : '')).trim().replace(/\/+$/, '');
 
 export function apiBase(): string { return BASE; }

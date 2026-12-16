@@ -1,7 +1,7 @@
 # VIGYAN LENS
 
-> **📱 Download the Android app:** [VIGYAN-LENS.apk](https://github.com/aravindh-bloop/vigyan-lens/releases/latest/download/VIGYAN-LENS.apk) (Android 8.0+, 12.6 MB).
-> Open the link on your phone, allow "install unknown apps" if asked, and tap Install. [Release notes](https://github.com/aravindh-bloop/vigyan-lens/releases/latest)
+> **📱 Download the Android app:** [VIGYAN-LENS.apk](https://github.com/aravindh-bloop/VIGYAN_LENS_V2/releases/latest/download/VIGYAN-LENS.apk) (Android 8.0+, 12.6 MB).
+> Open the link on your phone, allow "install unknown apps" if asked, and tap Install. [Release notes](https://github.com/aravindh-bloop/VIGYAN_LENS_V2/releases/latest)
 
 
 **Learn science by doing it.** Point your phone at a textbook page. VIGYAN LENS reads it, asks you to predict what will
