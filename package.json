@@ -1,0 +1,19 @@
+{
+  "name": "vigyan-lens",
+  "private": true,
+  "version": "0.1.0",
+  "description": "VIGYAN LENS: an AI tutor that teaches science through hands-on experiments with phone sensors and AR.",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@9.4.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter './apps/*' dev",
+    "build": "pnpm -r --filter './apps/*' build",
+    "typecheck": "pnpm -r typecheck",
+    "apk": "pnpm --filter @vigyan/web android:apk",
+    "apk:release": "pnpm --filter @vigyan/web android:release",
+    "demo:serve": "node scripts/demo-serve.mjs"
+  }
+}

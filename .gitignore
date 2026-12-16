@@ -1,0 +1,23 @@
+# dependencies and builds
+node_modules/
+dist/
+build/
+.vite/
+public/dev/
+*.log
+.DS_Store
+
+# secrets and local data: the API keys live only in apps/server/.env.local
+.env
+.env.*
+!.env.example
+*.local
+.data/
+.claude/worktrees/
+
+# Android build output (the android/ project itself is committed)
+apps/web/android/app/build/
+apps/web/android/build/
+apps/web/android/.gradle/
+apps/web/android/local.properties
+*.apk

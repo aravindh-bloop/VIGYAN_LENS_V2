@@ -1,0 +1,11 @@
+# Not needed to build the server image
+.git
+.claude
+docs
+apps/web/android
+**/node_modules
+**/dist
+**/.data
+**/.env
+**/.env.*
+**/*.local

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: plain http is allowed, so a test phone can reach the server on a laptop (through
+     `adb reverse tcp:8080 tcp:8080` at http://localhost:8080, or on the Wi-Fi network at http://<laptop-ip>:8080). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

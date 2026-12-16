@@ -1,0 +1,16 @@
+# One-click deploy of the VIGYAN LENS server on Render (free plan, Singapore: closest to India).
+# The two API keys are asked for at deploy time and stored as Render secrets: never in git or the app.
+services:
+  - type: web
+    name: vigyan-lens
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

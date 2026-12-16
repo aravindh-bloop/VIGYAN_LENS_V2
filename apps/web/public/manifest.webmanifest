@@ -1,0 +1,19 @@
+{
+  "name": "VIGYAN LENS",
+  "short_name": "VIGYAN LENS",
+  "description": "Learn science by doing it: predict, experiment with your phone's sensors, and see the physics.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "en",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "categories": ["education"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
