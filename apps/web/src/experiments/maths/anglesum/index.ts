@@ -55,11 +55,11 @@ class AngleMeasurer extends BaseMeasurer {
 
 /** Demo: a person turning the phone along the sides of a 50-60-70 triangle; each turn takes 1.4 s, with 1.5 s rests. */
 export function simulate(emit: (s: MotionSample) => void, locks: () => number) {
-  const turns = [130, 120, 110]; let phaseT = 0, k = 0, turning = false, turnT = 0, lastLocks = 0;
+  const turns = [130, 120, 110]; let phaseT = 0, k = 0, turning = false, turnT = 0, lastLocks = 0, fired = false, prev = performance.now();
   const id = window.setInterval(() => {
-    const now = performance.now(), dt = 0.02; phaseT += dt;
-    if (locks() !== lastLocks) { lastLocks = locks(); turning = false; phaseT = 0; }
-    if (!turning && locks() >= 1 && locks() <= 3 && phaseT > 1.2) { turning = true; turnT = 0; k = locks() - 1; }
+    const now = performance.now(), dt = (now - prev) / 1000; prev = now; phaseT += dt; // real elapsed time: timers run late under load, and the gyro integrates real time
+    if (locks() !== lastLocks) { lastLocks = locks(); turning = false; fired = false; phaseT = 0; }
+    if (!turning && !fired && locks() >= 1 && locks() <= 3 && phaseT > 1.2) { turning = true; fired = true; turnT = 0; k = locks() - 1; } // one turn per lock
     let rate = 0.7 + (Math.random() - 0.5) * 0.5;
     if (turning) { turnT += dt; const x = turnT / 1.4; if (x >= 1) turning = false; else rate += (turns[k]! * 2 * Math.sin(Math.PI * x) ** 2) / 1.4; }
     emit({ t: now, rot: { alpha: rate, beta: 0, gamma: 0 }, acc: null });

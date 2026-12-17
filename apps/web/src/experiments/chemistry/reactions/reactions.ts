@@ -39,7 +39,7 @@ export const formatCounts = (c: Counts) => (['H', 'C', 'O', 'Na', 'Cl'] as El[])
 export type Placed = { el: El; x: number; y: number; z: number; mol: number };
 export type Layout = { atoms: Placed[]; bonds: { a: number; b: number; order: number }[] };
 /** Molecules laid out in a row, `gap` apart, centred on x = 0. */
-export function layoutSide(side: { mol: Mol; n: number }[], gap = 3.3): Layout {
+export function layoutSide(side: { mol: Mol; n: number }[], gap = 3.9): Layout {
   const mols = side.flatMap(({ mol, n }) => Array.from({ length: n }, () => mol));
   const atoms: Placed[] = [], bonds: Layout['bonds'] = [];
   mols.forEach((m, k) => {

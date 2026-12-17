@@ -29,7 +29,7 @@ export class ReactionScene implements ArScene {
     for (let i = 0; i < this.from.atoms.length; i++) this.atoms.setColorAt(i, this.col.set(CPK[this.from.atoms[i]!.el].color));
     if (this.atoms.instanceColor) this.atoms.instanceColor.needsUpdate = true;
     this.atoms.count = this.from.atoms.length; this.dirty = true;
-    const w = this.kit.view.w, span = Math.max(this.from.atoms.length ? 3.3 * Math.max(r.reactants.reduce((s, x) => s + x.n, 0), r.products.reduce((s, x) => s + x.n, 0)) : 4, 4);
+    const w = this.kit.view.w, span = Math.max(this.from.atoms.length ? 3.9 * Math.max(r.reactants.reduce((s, x) => s + x.n, 0), r.products.reduce((s, x) => s + x.n, 0)) : 4, 4);
     this.grp.scale.setScalar(Math.min(1.1, (w - 0.8) / span, this.kit.view.h * 0.2));
   }
   update(i: SceneInput, dt: number): boolean {
@@ -72,9 +72,9 @@ export class ReactionScene implements ArScene {
     // labels
     const left = formatCounts(countAtoms(r.reactants)), right = formatCounts(countAtoms(r.products));
     L.set('eq', r.equation, { x: 0, y: v.h * 0.42, z: 0 }, 'cyan');
-    L.set('cl', `before: ${left}`, { x: -v.w * 0.2, y: -v.h * 0.4, z: 0 }, e < 0.5 ? 'lime' : '');
-    L.set('cr', `after: ${right}`, { x: v.w * 0.2, y: -v.h * 0.4, z: 0 }, e > 0.5 ? 'lime' : '');
-    L.set('ok', balanced(r) ? (e > 0.95 ? '✓ same atoms before and after' : '= same atoms') : '≠', { x: 0, y: -v.h * 0.32, z: 0 }, 'amber');
+    L.set('cl', `before ${left}`, { x: -v.w * 0.25, y: -v.h * 0.42, z: 0 }, e < 0.5 ? 'lime' : '');
+    L.set('cr', `after ${right}`, { x: v.w * 0.25, y: -v.h * 0.42, z: 0 }, e > 0.5 ? 'lime' : '');
+    L.set('ok', balanced(r) ? (e > 0.95 ? '✓ same atoms before and after' : '= same atoms') : '≠', { x: 0, y: -v.h * 0.34, z: 0 }, 'amber');
     const was = this.dirty; this.dirty = false;
     return moving || was || !!this.drag || Math.abs(gx) + Math.abs(gy) > 0;
   }

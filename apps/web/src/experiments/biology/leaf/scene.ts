@@ -34,7 +34,7 @@ export class LeafScene implements ArScene {
   private layout(p: string) {
     this.shown = p; this.kit.labels.hideAll(); const v = this.kit.view;
     this.grp.visible = p === 'cutaway'; this.maskMesh.visible = p === 'area' && !!this.maskTex;
-    this.grp.scale.setScalar(Math.min(1, (v.w - 0.6) / W, v.h * 0.16));
+    this.grp.scale.setScalar(Math.min(1, (v.w - 0.6) / W, v.h * 0.12)); this.grp.position.y = -0.2;
   }
   update(i: SceneInput, dt: number): boolean {
     if (i.phase !== this.shown) this.layout(i.phase);
