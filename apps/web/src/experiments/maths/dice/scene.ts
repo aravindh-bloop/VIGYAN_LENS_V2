@@ -93,5 +93,6 @@ export class DiceScene implements ArScene {
     }
     return moving;
   }
+  resize() { this.shown = ''; }
   dispose() { this.plot.dispose(); }
 }

@@ -62,5 +62,6 @@ export class SpeedScene implements ArScene {
     if (m.status === 'calibrating') L.set('h', 'Learning the room…', { x: 0, y: v.h * 0.42, z: 0 }, 'amber'); else if (m.status === 'running') L.set('h', 'Ready: roll it across', { x: 0, y: v.h * 0.42, z: 0 }, 'lime'); else L.hide('h');
     return m.status !== 'idle' || this.flashA > 0 || this.flashB > 0 || Math.abs(target - this.ang) > 0.01;
   }
+  resize() { this.shown = ''; }
   dispose() { this.plot.dispose(); }
 }

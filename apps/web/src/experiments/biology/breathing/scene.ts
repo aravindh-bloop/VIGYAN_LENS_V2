@@ -44,5 +44,6 @@ export class BreathingScene implements ArScene {
     L.set('n', m.live.bpm ? `${m.live.bpm.toFixed(0)} per min` : m.status === 'running' ? `${(m.live.seconds ?? 0).toFixed(0)} s · ${m.live.breaths ?? 0} breaths` : last ? `${last.bpm!.toFixed(0)} per min` : '', { x: 0, y: v.h * 0.43, z: 0 }, 'lime');
     return true;
   }
+  resize() { this.shown = ''; }
   dispose() { this.plot.dispose(); }
 }

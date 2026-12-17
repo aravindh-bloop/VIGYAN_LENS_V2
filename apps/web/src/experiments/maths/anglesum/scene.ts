@@ -49,5 +49,6 @@ export class AngleSumScene implements ArScene {
     if (this.needle.visible) { L.set('turn', `turned ${Math.abs(m.live.turn ?? 0).toFixed(0)}°  ·  locks ${m.live.locks ?? 0}/4`, { x: 0, y: -v.h * 0.36 - 0.6, z: 0 }, 'cyan'); if (m.hint) L.set('hint', m.hint.en, { x: 0, y: -v.h * 0.44, z: 0 }, 'amber'); } else { L.hide('turn'); L.hide('hint'); }
     return r < 1 || m.status === 'running' || Math.abs(turn - this.ang) > 0.002;
   }
+  resize() { this.shown = ''; }
   dispose() {}
 }

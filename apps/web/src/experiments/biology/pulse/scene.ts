@@ -83,5 +83,6 @@ export class PulseScene implements ArScene {
     }
     return moving || a || c || m.status === 'running' || m.status === 'calibrating';
   }
+  resize() { this.shown = ''; }
   dispose() { this.wave.dispose(); this.trials.dispose(); }
 }

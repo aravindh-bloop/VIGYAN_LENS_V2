@@ -15,7 +15,7 @@ export class Labels {
   set(id: string, text: string, at: THREE.Vector3 | { x: number; y: number; z: number }, cls = '') {
     let l = this.items.get(id);
     if (!l) {
-      const el = document.createElement('div'); el.className = `ar-label ${cls}`; this.layer.appendChild(el);
+      const el = document.createElement('div'); el.className = `ar-tag ${cls}`; this.layer.appendChild(el);
       l = { el, pos: new THREE.Vector3(), text: '', x: NaN, y: NaN, show: true }; this.items.set(id, l);
     }
     l.pos.set(at.x, at.y, at.z);

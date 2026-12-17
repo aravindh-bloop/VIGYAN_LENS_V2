@@ -66,5 +66,6 @@ export class LeafScene implements ArScene {
     L.set('c', 'CO₂ in', { x: 0.2 * s, y: -2.3 * s, z: 0 }, 'amber'); L.set('o', 'O₂ out', { x: 2.2 * s, y: -2.3 * s, z: 0 }, 'cyan');
     return true; // the cutaway is always moving
   }
+  resize() { this.shown = ''; }
   dispose() { this.maskTex?.dispose(); }
 }

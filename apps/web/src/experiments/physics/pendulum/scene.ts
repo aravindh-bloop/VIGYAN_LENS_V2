@@ -102,5 +102,6 @@ export class PendulumScene implements ArScene {
     b.group.rotation.z = th;
     b.string.scale.y = R; b.bob.position.y = -R; b.glow.position.y = -R;
   }
+  resize() { this.shown = ''; }
   dispose() { this.plot.dispose(); }
 }

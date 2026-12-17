@@ -78,5 +78,6 @@ export class ReactionScene implements ArScene {
     const was = this.dirty; this.dirty = false;
     return moving || was || !!this.drag || Math.abs(gx) + Math.abs(gy) > 0;
   }
+  resize() { this.idx = -1; }
   dispose() {}
 }

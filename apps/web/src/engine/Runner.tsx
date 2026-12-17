@@ -10,7 +10,7 @@ import { resolveExperiment } from './resolve';
 import { loadProgress, saveProgress, clearProgress, type Progress } from './progress';
 import { useOnline } from './useOnline';
 import { holdScreen, freeScreen } from './wakelock';
-import { sensors, type Channel } from '../sensors/service';
+import { sensors, type Channel, type Trouble } from '../sensors/service';
 import { Stage } from '../ar/kit/scene';
 import { getLanguage, setLanguage } from '../lib/prefs';
 import { speak, stopSpeaking } from '../lib/speech';
@@ -18,6 +18,8 @@ import { navigate } from '../lib/nav';
 import { tap, success } from '../lib/haptics';
 import { Icon } from '../components/Icon';
 import { PerfHud, toggleHud } from './PerfHud';
+import { Boundary } from './Boundary';
+import './probe';
 import { askTutor } from './planner';
 import { nextInReel, play, seedRandom } from './autoplay';
 import { CameraPreview } from './CameraPreview';
@@ -30,9 +32,16 @@ const UI = {
   noSensor: { en: 'This phone did not send data from the sensor. You can try again, or use the demo mode.', ta: 'சென்சாரிடமிருந்து தரவு வரவில்லை. மீண்டும் முயலலாம், அல்லது டெமோ முறையைப் பயன்படுத்தலாம்.' },
   predicted: { en: 'You predicted', ta: 'உங்கள் ஊகம்' }, measured: { en: 'The phone measured', ta: 'போன் அளந்தது' }, noGuess: { en: 'You skipped the guess. Next time, guess first: it makes the result mean more.', ta: 'நீங்கள் ஊகிக்கவில்லை. அடுத்த முறை முதலில் ஊகியுங்கள்.' },
   record: { en: 'Lab record', ta: 'ஆய்வுப் பதிவு' }, share: { en: 'Share', ta: 'பகிர்' }, restart: { en: 'Do it again', ta: 'மீண்டும் செய்' }, score: { en: 'Quiz score', ta: 'வினாடி வினா மதிப்பெண்' },
-  trials: { en: 'trials', ta: 'முயற்சிகள்' }, note: { en: 'Your tutor says:', ta: 'உங்கள் ஆசிரியர்:' }, ask: { en: 'Ask', ta: 'கேள்' }, askPh: { en: 'Ask the tutor anything about this…', ta: 'இதைப் பற்றி எதையும் கேளுங்கள்…' }, needNet: { en: 'Questions need the internet. The experiment itself works offline.', ta: 'கேள்விகளுக்கு இணையம் தேவை. சோதனை இணையமின்றி இயங்கும்.' }, needMore: { en: 'Finish at least', ta: 'குறைந்தது இத்தனை முடிக்கவும்' }, home: { en: 'Done', ta: 'முடிந்தது' },
+  trials: { en: 'trials', ta: 'முயற்சிகள்' }, tryAgain: { en: 'Try again', ta: 'மீண்டும் முயல்' }, sceneOff: { en: 'The 3D view could not start on this phone. The measurements still work.', ta: 'இந்த போனில் 3D காட்சி தொடங்கவில்லை. அளவீடுகள் இன்னும் வேலை செய்கின்றன.' }, paused: { en: 'Paused while the app was in the background. Tap Start to measure again.', ta: 'ஆப் பின்னணியில் இருந்ததால் இடைநிறுத்தப்பட்டது. மீண்டும் அளவிட தொடங்கு தட்டுங்கள்.' }, note: { en: 'Your tutor says:', ta: 'உங்கள் ஆசிரியர்:' }, ask: { en: 'Ask', ta: 'கேள்' }, askPh: { en: 'Ask the tutor anything about this…', ta: 'இதைப் பற்றி எதையும் கேளுங்கள்…' }, needNet: { en: 'Questions need the internet. The experiment itself works offline.', ta: 'கேள்விகளுக்கு இணையம் தேவை. சோதனை இணையமின்றி இயங்கும்.' }, needMore: { en: 'Finish at least', ta: 'குறைந்தது இத்தனை முடிக்கவும்' }, home: { en: 'Done', ta: 'முடிந்தது' },
 };
 const u = (k: keyof typeof UI, lang: Lang) => UI[k][lang];
+const NAMES: Record<Channel, { en: string; ta: string }> = { motion: { en: 'motion sensor', ta: 'இயக்க சென்சார்' }, magnet: { en: 'compass', ta: 'திசைகாட்டி' }, mic: { en: 'microphone', ta: 'மைக்' }, camera: { en: 'camera', ta: 'கேமரா' } };
+/** What to tell the student when a sensor is refused, taken away, missing or silent. Always with a way forward. */
+function troubleText(t: Trouble, lang: Lang): string {
+  const n = NAMES[t.channel][lang], en = NAMES[t.channel].en;
+  if (lang === 'ta') return t.kind === 'denied' ? `${n} அனுமதி வழங்கப்படவில்லை. அமைப்புகள் → ஆப்ஸ் → VIGYAN LENS → அனுமதிகளில் அனுமதியுங்கள், அல்லது டெமோ முறையைப் பயன்படுத்துங்கள்.` : t.kind === 'ended' ? `${n} நின்றுவிட்டது (அனுமதி நீக்கப்பட்டது, அல்லது வேறு ஆப் எடுத்துக்கொண்டது).` : t.kind === 'stalled' ? `${n} தரவு அனுப்புவதை நிறுத்தியது.` : `இந்த போன் ${n} தரவை ஆப்புக்குத் தரவில்லை.`;
+  return t.kind === 'denied' ? `The ${en} permission was not given. Allow it in Settings → Apps → VIGYAN LENS → Permissions, or use the demo mode.` : t.kind === 'ended' ? `The ${en} stopped (the permission was taken away, or another app took it).` : t.kind === 'stalled' ? `The ${en} stopped sending data.` : `This phone does not give the app ${en} data.`;
+}
 
 export function Runner({ id }: { id: string }) {
   const [loaded, setLoaded] = useState<{ spec: ExperimentSpec; module: ExperimentModule } | null>(null);
@@ -48,7 +57,7 @@ export function Runner({ id }: { id: string }) {
   }, [id]);
   if (error) return <main className="page"><div className="card error" style={{ marginTop: 16 }}><h2>Could not open</h2><p>{error}</p><button className="btn" onClick={() => navigate('/')}>Back</button></div></main>;
   if (!loaded) return <main className="page"><div className="card"><span className="skeleton-line" /><span className="skeleton-line w70" /></div></main>;
-  return <Lab key={id} spec={loaded.spec} module={loaded.module} />;
+  return <Boundary id={id}><Lab key={id} spec={loaded.spec} module={loaded.module} /></Boundary>;
 }
 
 function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule }) {
@@ -69,6 +78,10 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
   const [right, setRight] = useState(prog.quiz?.right ?? 0);
   const online = useOnline();
   const [hudTick, setHudTick] = useState(0);
+  const [trouble, setTrouble] = useState<Trouble | null>(null);
+  const [sceneError, setSceneError] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const busy = useRef(false); const navAt = useRef(0); const since = useRef(0);
   const [pulse, setPulse] = useState(false);
   const seen = useRef(m.trials.length);
   const taps = useRef({ n: 0, at: 0 });
@@ -91,9 +104,15 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
       stage.current?.setInput({ measure: s });
       if (!tick) tick = window.setTimeout(() => { tick = 0; setM(latest); }, 100); // React sees ~10 updates a second; the scene sees all
     });
-    const st = new Stage(stageEl.current!, module.createScene(spec), { measure: me.state, phase: spec.phases[phaseIdx]!.ar, prediction: prog.prediction, params: paramsRef.current, tilt: { pitch: 0, roll: 0, yaw: 0 } });
+    let st: Stage | null = null;
+    try { st = new Stage(stageEl.current!, module.createScene(spec), { measure: me.state, phase: spec.phases[phaseIdx]!.ar, prediction: prog.prediction, params: paramsRef.current, tilt: { pitch: 0, roll: 0, yaw: 0 } }); }
+    catch (e) { console.warn('[stage] could not start', e); setSceneError(true); } // no WebGL (or a scene bug): the numbers still work
     stage.current = st;
-    return () => { off(); clearTimeout(tick); me.stop(); st.dispose(); stage.current = null; sensors.release(); freeScreen(); stopSpeaking(); };
+    const offTrouble = sensors.onTrouble((t) => { me.stop(); setTrouble(t); });
+    // sent to the background: the sensors stop (service), so end the trial cleanly instead of leaving it "running"
+    const onHide = () => { if (document.hidden && (me.state.status === 'running' || me.state.status === 'calibrating')) { me.stop(); setPaused(true); } };
+    document.addEventListener('visibilitychange', onHide);
+    return () => { document.removeEventListener('visibilitychange', onHide); offTrouble(); off(); clearTimeout(tick); me.stop(); st?.dispose(); stage.current = null; sensors.release(); sensors.setDemo(false); freeScreen(); stopSpeaking(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- Guided Demo Mode (?auto=1): the experiment plays itself with simulated sensors, at real speed, from a seeded random source
@@ -145,7 +164,19 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
     seen.current = m.trials.length;
   }, [m.trials.length]);
 
-  const go = useCallback((i: number) => { tap(); setPhaseIdx(Math.max(0, Math.min(PHASES.length - 1, i))); setRecord(false); }, []);
+  // a sensor that goes quiet while measuring (not in the demo mode) is reported after 4 seconds
+  useEffect(() => {
+    if (m.status === 'running' || m.status === 'calibrating') since.current ||= performance.now(); else since.current = 0;
+    const id = setInterval(() => {
+      const ch = channelFor(phase.sensor)[0], st = measurer.current?.state.status;
+      if (!ch || sensors.isDemo || !(st === 'running' || st === 'calibrating') || !since.current) return;
+      if (performance.now() - Math.max(since.current, sensors.lastSeen(ch) ?? 0) > 4000) { measurer.current?.stop(); setTrouble({ channel: ch, kind: 'stalled' }); since.current = 0; }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [m.status, phaseIdx]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // rapid taps cannot skip phases: one move per 280 ms
+  const go = useCallback((i: number) => { const now = performance.now(); if (now - navAt.current < 280) return; navAt.current = now; tap(); setPhaseIdx(Math.max(0, Math.min(PHASES.length - 1, i))); setRecord(false); setTrouble(null); setPaused(false); }, []);
   const toggleLang = () => { const l: Lang = lang === 'en' ? 'ta' : 'en'; setLanguage(l); setLang(l); };
   const setDemoMode = (on: boolean) => { sensors.setDemo(on); setDemo(on); setProbe(on ? 'ok' : 'idle'); };
 
@@ -156,7 +187,7 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
     setProbe((await sensors.probe(ch)) ? 'ok' : 'missing');
     sensors.stopAll();
   }
-  async function begin() { tap(); await measurer.current!.start(); }
+  async function begin() { if (busy.current) return; const st = measurer.current!.state.status; if (st === 'running' || st === 'calibrating') return; busy.current = true; setTrouble(null); setPaused(false); tap(); try { await measurer.current!.start(); } finally { busy.current = false; } }
   const finishedTrials = m.trials.length;
   const canLeave = (phase.id !== 'measure' && phase.id !== 'explore') || finishedTrials >= minTrials || phase.id === 'explore';
   const q = spec.phases[8]!.quiz!;
@@ -308,6 +339,14 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
         <button className="icon-btn" onClick={toggleLang} aria-label="Language">{lang === 'en' ? 'த' : 'En'}</button>
       </header>
       <div className={`stage-wrap ${pulse ? 'pulse' : ''}`}><div ref={stageEl} className="ar-stage dark" />{module.preview === 'camera' && <CameraPreview frame={module.frameParam ? params[module.frameParam] : undefined} />}<PerfHud stage={stage} tick={hudTick} /></div>
+      {sceneError && <p className="trouble soft">{u('sceneOff', lang)}</p>}
+      {paused && !trouble && <p className="trouble soft">{u('paused', lang)}</p>}
+      {trouble && (
+        <div className="trouble" role="alert">
+          <p>{troubleText(trouble, lang)}</p>
+          <div className="row"><button className="btn small-btn" onClick={() => { sensors.setDemo(true); setDemo(true); setProbe('ok'); setTrouble(null); }}>{u('demo', lang)}</button><button className="btn small-btn primary" onClick={() => { setTrouble(null); void begin(); }}>{u('tryAgain', lang)}</button></div>
+        </div>
+      )}
       <ol className="dots">{PHASES.map((p, i) => <li key={p} className={i === phaseIdx ? 'now' : i < phaseIdx ? 'past' : ''} onClick={() => i <= phaseIdx && go(i)} />)}</ol>
       <section className="lab-body" key={phaseIdx}>
         <div className="tutor">
@@ -319,7 +358,7 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
       </section>
       <footer className="lab-nav">
         <button className="btn" disabled={phaseIdx === 0} onClick={() => go(phaseIdx - 1)}><Icon name="back" /> {u('back', lang)}</button>
-        {phase.id !== 'quiz' && <button className="btn primary" disabled={!canLeave && phase.id === 'measure'} onClick={() => go(phaseIdx + 1)}>{!canLeave && phase.id === 'measure' ? `${u('needMore', lang)} ${minTrials}` : u('next', lang)} <Icon name="next" /></button>}
+        {phase.id !== 'quiz' && <button className="btn primary" disabled={!canLeave && phase.id === 'measure'} onClick={() => go(phaseIdx + 1)}>{!canLeave && phase.id === 'measure' ? `${finishedTrials}/${minTrials} ${u('trials', lang)}` : u('next', lang)} <Icon name="next" /></button>}
       </footer>
     </main>
   );

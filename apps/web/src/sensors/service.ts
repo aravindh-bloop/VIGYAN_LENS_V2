@@ -30,6 +30,8 @@ type NativeSensors = { startMagnet(o: { hz: number }): Promise<void>; stopMagnet
 const Native = isNative ? registerPlugin<NativeSensors>('VigyanSensors') : null;
 
 type Stopper = () => void;
+/** Something went wrong with a sensor: the student refused or took away the permission, another app took the sensor, it is missing, or it went quiet. */
+export type Trouble = { channel: Channel; kind: 'denied' | 'ended' | 'unavailable' | 'stalled' };
 
 export class SensorService {
   private allowed: Set<Channel> | null = null;
@@ -40,6 +42,8 @@ export class SensorService {
   private camOpts = { torch: false, fps: 30, facing: 'environment' as 'environment' | 'user' };
   private cam: { stream: MediaStream; track: MediaStreamTrack; video: HTMLVideoElement } | null = null;
   private onChange = new Set<() => void>();
+  private troubleFns = new Set<(t: Trouble) => void>();
+  private seen: Partial<Record<Channel, number>> = {};
 
   constructor() {
     if (typeof document === 'undefined') return;
@@ -58,6 +62,12 @@ export class SensorService {
   setSim<C extends Channel>(c: C, sim: Sim<C>) { (this.sims as any)[c] = sim; }
   active(): Channel[] { return (Object.keys(this.stoppers) as Channel[]); }
   watch(fn: () => void) { this.onChange.add(fn); return () => { this.onChange.delete(fn); }; }
+
+  // ---- trouble: a sensor that cannot start, was taken away, or went quiet is reported, never left to hang
+  onTrouble(fn: (t: Trouble) => void) { this.troubleFns.add(fn); return () => { this.troubleFns.delete(fn); }; }
+  raise(channel: Channel, kind: Trouble['kind']) { this.troubleFns.forEach((f) => f({ channel, kind })); }
+  /** When data last arrived on a channel (performance.now() ms), or undefined. */
+  lastSeen(c: Channel) { return this.seen[c]; }
 
   // ---- capability detection (does not start anything, except `probe`)
   available(c: Channel): Availability {
@@ -88,7 +98,7 @@ export class SensorService {
     return () => { set.delete(fn); if (!set.size) this.end(c); };
   }
 
-  private emit<C extends Channel>(c: C, s: Payload[C]) { for (const f of this.listeners[c]) f(s); }
+  private emit<C extends Channel>(c: C, s: Payload[C]) { this.seen[c] = performance.now(); for (const f of this.listeners[c]) f(s); }
   private async begin(c: Channel, noSim: boolean) {
     const sim = this.sims[c] as Sim<any> | undefined;
     let stop: Stopper | void = undefined;
@@ -98,7 +108,12 @@ export class SensorService {
       else if (c === 'magnet') stop = await this.startMagnet();
       else if (c === 'mic') stop = await this.startMic();
       else stop = await this.startCamera();
-    } catch (e) { console.warn(`[sensors] ${c} failed`, e); }
+    } catch (e) {
+      console.warn(`[sensors] ${c} failed`, e);
+      const name = (e as { name?: string })?.name ?? '';
+      this.raise(c, name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'unavailable');
+    }
+    if (!stop && !(this.demo && sim && !noSim) && (c === 'magnet')) this.raise(c, 'unavailable');
     if (!this.listeners[c].size) { stop?.(); return; } // nobody is listening any more
     if (stop) this.stoppers[c] = stop;
     this.onChange.forEach((f) => f());
@@ -121,7 +136,7 @@ export class SensorService {
       };
       if (s.rot || s.acc) this.emit('motion', s);
     };
-    void motionPermission();
+    void motionPermission().then((p) => { if (p === 'denied') this.raise('motion', 'denied'); });
     window.addEventListener('devicemotion', on);
     return () => window.removeEventListener('devicemotion', on);
   }
@@ -144,6 +159,7 @@ export class SensorService {
   // ---- microphone
   private async startMic(): Promise<Stopper> {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    stream.getTracks().forEach((t) => { t.onended = () => this.raise('mic', 'ended'); });
     const ctx = new AudioContext();
     const src = ctx.createMediaStreamSource(stream);
     const an = ctx.createAnalyser();
@@ -168,6 +184,7 @@ export class SensorService {
   private async startCamera(): Promise<Stopper> {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: this.camOpts.facing, width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: Math.max(30, this.camOpts.fps) } }, audio: false });
     const track = stream.getVideoTracks()[0]!;
+    track.onended = () => this.raise('camera', 'ended');
     const video = document.createElement('video');
     video.muted = true; video.playsInline = true; video.srcObject = stream;
     await video.play();

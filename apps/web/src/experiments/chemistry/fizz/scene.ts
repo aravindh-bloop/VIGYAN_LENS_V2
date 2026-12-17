@@ -56,5 +56,6 @@ export class FizzScene implements ArScene {
     L.set('h', 'time lasted  ·  total fizz', { x: 0, y: -v.h * 0.28 - 0.4, z: 0 }, ''); t.forEach((x, n) => L.set('v' + n, `${x.ml} ml`, { x: -w / 2 + n * (w / 2) + w * 0.18 + 0.6, y: -v.h * 0.28 - 0.75, z: 0 }, n ? 'amber' : 'cyan'));
     return moving;
   }
+  resize() { this.shown = ''; }
   dispose() { this.plot.dispose(); }
 }

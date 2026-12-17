@@ -7,8 +7,10 @@
 .ar-stage.dark { position: absolute; inset: 0; touch-action: none; }
 .ar-canvas { width: 100%; height: 100%; display: block; }
 .ar-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.ar-label { position: absolute; left: 0; top: 0; font: 700 12px/1 system-ui, sans-serif; color: #e6edf7; text-shadow: 0 0 6px #000, 0 0 2px #000; white-space: nowrap; will-change: transform; }
-.ar-label.cyan { color: #22d3ee; } .ar-label.lime { color: #a3e635; } .ar-label.amber { color: #fbbf24; } .ar-label.coral { color: #fb7185; } .ar-label.magenta { color: #e879f9; }
+.ar-tag { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 8px; background: rgba(5, 9, 18, 0.8); border: 1px solid rgba(159, 179, 209, 0.4); color: #f1f5fb; font: 700 13px/1.25 system-ui, sans-serif; white-space: nowrap; will-change: transform; animation: tag-in 220ms ease both; }
+.ar-tag.cyan { color: #67e8f9; border-color: #22d3ee88; } .ar-tag.lime { color: #bef264; border-color: #a3e63588; } .ar-tag.amber { color: #fcd34d; border-color: #fbbf2488; } .ar-tag.coral { color: #fda4af; border-color: #fb718588; } .ar-tag.magenta { color: #f0abfc; border-color: #e879f988; }
+@keyframes tag-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ar-tag { animation: none; } }
 .perf-hud { position: absolute; left: 6px; bottom: 6px; font: 11px ui-monospace, monospace; color: #a3e635; background: rgba(0,0,0,0.55); padding: 2px 6px; border-radius: 6px; pointer-events: none; }
 .dots { display: flex; gap: 6px; list-style: none; margin: 8px 14px 0; padding: 0; }
 .dots li { flex: 1; height: 5px; border-radius: 3px; background: #1b2740; }
@@ -51,3 +53,5 @@
 .caret { display: inline-block; width: 7px; height: 1em; margin-left: 2px; vertical-align: -2px; background: #22d3ee; animation: blink 700ms steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .lab-body, .stage-wrap.pulse::after, .caret { animation: none; } }
+.trouble { margin: 8px 14px 0; padding: 10px 12px; border-radius: 12px; background: #2a1118; border: 1.5px solid #fb7185; color: #fecdd3; font-size: 14.5px; }
+.trouble p { margin: 0 0 8px; } .trouble.soft { background: #1c1a0b; border-color: #fbbf24; color: #fde68a; margin-bottom: 0; } .trouble .row { display: flex; gap: 8px; }
