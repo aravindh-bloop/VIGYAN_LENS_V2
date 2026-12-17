@@ -116,3 +116,25 @@ the pendulum's own frequency, cleanly.
 three.js over the camera video and turns the drawing against the phone's roll (deviceorientation), because WebXR
 `immersive-ar` does not run in Android's WebView. A native ARCore plugin can implement `ArSurface` later; the agent's
 `show_ar` tool calls do not change.
+
+## The Lime Water Lab (chemistry)
+
+```mermaid
+flowchart TB
+  Shelf[Library: Chemistry shelf] -->|/chapter/chem-lime-water| Chapter[LimeChapterView: 12 stages]
+  Chapter --> Learn[LimeLearnView]
+  Chapter --> Lab[LimeLabView: predict, AR steps, explain]
+  Lab --> Ar[LimeAr: tutor, controls, mic]
+  Ar --> Scene[LimeScene: camera + three.js, orientation-locked bench]
+  Scene --> World[world.ts: grab, tilt, pour, stir, snap]
+  World --> Liquids[liquids.ts: level from volume + tilt, conservation]
+  Scene --> React[reaction.ts: two-stage dose model]
+  Ar --> Mic[mic.ts + breath.ts]
+  Scene --> Hands[handtracker.ts worker + hand.ts maths]
+  Scene -. recipes .-> Packs[lib/packs.ts: verify, cache, offline]
+  Hands -. runtime + model .-> Packs
+  Packs --> Server[server: /api/packs, content-addressed]
+```
+
+Rules live in `lime/world.ts` and `liquids.ts` and use no graphics, so they are unit-tested; `lime/scene/*` only draws them.
+Input is one pointer interface (`Pointer`): a real hand, a finger, or the scripted demo hands (`demo.ts`).

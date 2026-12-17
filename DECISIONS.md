@@ -97,3 +97,39 @@ only the Gemini API key and the Groq key, keys only on the server.
 30. **Licence.** LICENSE (Apache-2.0) and NOTICE are kept.
 31. **Not done, on purpose** (pendulum first): Speed of Sound, Projectile, voice tutor tools, ARCore, a release
     (signed) APK.
+
+## Chemistry: the Lime Water Lab (2026-12-17)
+
+32. **Built the way the pendulum chapter is built, not as a generic engine.** A chapter page with a journey of stages and
+    progress kept on the phone (`lime/LimeChapterView.tsx`), a learn page, a lab screen whose steps are predict, the AR
+    steps, then explain, a quiz and a lab record. Same cartoon style, same tutor bubble, English and Tamil. Chemistry is
+    in the Chemistry shelf of the library; `chapterPath(id)` lets the shelf open any chapter.
+33. **Zero model calls.** Every word is written in advance (`lime/content.ts`), so the chapter works with no connection.
+    The quiz sheet takes a built-in quiz (`preset`).
+34. **Virtual lab, said so on screen.** No chemicals. The breath is real; the chemistry is a scaled dose model
+    (`reaction.ts`): stage 1 forms CaCO₃ until the lime is used up, stage 2 dissolves it, exactly twice the dose, plain air
+    100 times slower (about 4% against 0.04% CO₂). Seconds-to-milky for plain air is labelled "model". All four equations
+    (the two reactions, vinegar + baking soda, respiration) are atom-balance-checked in code.
+35. **Overlay AR with orientation tracking, honestly.** The camera is the background; the sensor keeps a virtual bench fixed
+    in space; a tap places it about 0.5 m away at a table's height below the eye. It is not plane-tracked and drifts a little.
+    The bench is drawn at 40% of life size so it fits a portrait screen at that distance. Brightness of the camera picture
+    (8x8 samples) tints the lights; contact shadows, fog-free depth cues only.
+36. **Rules without graphics** (`world.ts`, `liquids.ts`): grab, wrist-roll tilt, pour over the lip when the surface is above
+    it, arc tracing to find which mouth the stream falls into, filter that keeps the solid, stirring detected from a circular
+    path, snapping into the rack and onto the flask. Volume and solid are conserved exactly (spills and reacted liquid are
+    counted). The level stays level in the world because the liquid shader cuts at a world-space plane.
+37. **Hands first, never stuck.** MediaPipe Hand Landmarker, two hands, One-Euro smoothing, pinch grabs, wrist roll tips a held
+    vessel, the funnel and rack seat by release. If the hand is lost for 300 ms a held vessel waits upright and spills nothing.
+    Fallbacks: touch + gyro (automatic when inference averages over 40 ms or the model fails), then demo hands (a scripted
+    student on the same pointer interface), with a manual toggle and a "do it for me" button at every AR step.
+38. **AR packs.** The geometry recipes (3.8 KB, brotli 927 B) and the hand-tracking runtime are served by the Node server as
+    content-addressed packs (`/api/packs/<id>/<sha256>/<file>`, immutable, ETag, brotli/gzip), fetched when the lab is first
+    opened, checked by SHA-256, kept in Cache Storage, used offline afterwards. Neither pack has a key. Not downloadable and
+    not cached: the built-in basic recipes, and for hands the copy bundled for the pendulum's AR, else touch mode.
+    The hand runtime was NOT removed from the APK, because the pendulum's Prediction Ghost uses the bundled copy.
+39. **Recipes, not GLB.** The glassware is parametric (profiles for lathes, curves for tubes), so a recipe is far smaller than
+    exported meshes; `scripts/ar-assets` computes it deterministically (a test checks the committed pack equals the generator's
+    output). Graduation marks come from the same volume tables the liquid uses.
+40. **Not built / not done:** no ARCore; no GLB export; no headless self-check, leak test or desktop performance proxy for this
+    lab (the owner tests it by hand); the smallest hand model is whatever `hand_landmarker.task` is bundled (no smaller model was
+    available offline here).

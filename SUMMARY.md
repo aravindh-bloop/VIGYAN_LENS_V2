@@ -53,3 +53,18 @@ Projectile tiles, the `measure_sound` / `track_object` stubs (TODO, return `comi
 - **Installed on this computer:** the Android SDK (`~/Android/Sdk`), Temurin JDK 21 (mise), pnpm 9.4.0 (npm -g),
   cloudflared (`~/.cache/vigyan-lens/`). `playwright-core` was used for browser tests from a scratch folder, not added
   to the repository.
+
+## Chemistry: the Lime Water Lab (2026-12-17)
+
+Built like the pendulum chapter: Chemistry shelf → "Chemical Reactions: The Lime Water Lab" → a chapter page with 12 stages
+(learn, predict, make the lime water, set up, blow, zoom into the molecules, watch the cloud, keep going until it clears,
+control test with vinegar + baking soda and plain air, explain + respiration, quiz, lab record). English and Tamil, all text
+written in advance, works with no connection once the AR pack is cached. A virtual lab: your breath (microphone) is the
+real input; hands (camera) or touch move the glassware; the chemistry is a scaled two-stage dose model.
+
+- **Verified without a phone:** 118 unit tests (equations balance, dose model, breath detection on synthetic audio, hand maths,
+  liquid conservation, the world rules, the demo hands running the real rules end to end, packs and offline fallback,
+  recipes); typecheck clean. The prepare, set-up and blow steps were also seen once running in headless Chromium in demo mode.
+- **NOT tested on a phone:** hand tracking, the microphone, the camera, orientation anchoring, performance, pack download on
+  a real network, Tamil text rendering, anything visual beyond that one headless look.
+- Docs: DECISIONS.md #32-40, REAL_DEVICE_TEST_CHECKLIST.md, JUDGES_NOTES.md, PERF.md (sizes).
