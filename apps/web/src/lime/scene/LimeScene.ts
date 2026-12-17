@@ -21,6 +21,8 @@ export type SceneOpts = { recipes: Recipes; basic: boolean; onEvent: (e: SceneEv
 export type Stats = { fps: number; p95: number; quality: number; objects: number; geometries: number; textures: number; calls: number; triangles: number; hand: { ms: number; source: string; delegate: string } };
 
 const FOV = 55, BENCH_DIST = 0.5;
+/** the bench is drawn at this fraction of life size, so the whole of it fits on a portrait screen half a metre away */
+const BENCH_SCALE = 0.4, LABEL_K = 0.55 / BENCH_SCALE;
 const KIND: Record<VesselId, VesselKind> = { beaker: 'beaker', flask: 'flask', tube: 'tube', funnel: 'funnel', jar: 'bottle', bottle: 'bottle' };
 
 export class LimeScene {
@@ -40,7 +42,7 @@ export class LimeScene {
   private droplets!: Droplets; private ribbon!: Ribbon; private ripples!: Ripples; private shock!: Shock;
   private bubblesA!: Bubbles; private bubblesB!: Bubbles; private cloudA!: Cloud; private cloudB!: Cloud; private cloudC!: Cloud; private cloudBeaker!: Cloud; private molecules!: Molecules;
   private paper: THREE.Object3D | null = null; private straw: { obj: THREE.Object3D; curve: THREE.CatmullRomCurve3 } | null = null; private delivery: { obj: THREE.Object3D; curve: THREE.CatmullRomCurve3 } | null = null;
-  private equation = new Label(NEON.lime, 0.36);
+  private equation = new Label(NEON.lime, 0.2 * LABEL_K);
   private raf = 0; private last = 0; private acc = 0; private time = 0; private frames: number[] = []; private governor = new QualityGovernor(); private level = 3; private stopped = false;
   private hands = new HandPointers(true); private skeletons: Skeleton[] = []; private handPointers: Pointer[] = []; private touch: Pointer = { id: 'touch', p: new THREE.Vector3(), grip: false, roll: 0, seen: false };
   private demoPointer: Pointer | null = null; private demoDriver: ((t: number, w: World, scene: LimeScene) => Pointer | null) | null = null; private demoT = 0;
@@ -80,7 +82,7 @@ export class LimeScene {
   private onVis = () => { if (document.hidden) { cancelAnimationFrame(this.raf); this.raf = 0; } else if (!this.raf && !this.stopped) { this.last = performance.now(); this.loop(); } };
   private resize() {
     if (!this.renderer) return; const w = this.el.clientWidth || innerWidth, h = this.el.clientHeight || innerHeight;
-    this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
+    this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.baseFov = w / h < 0.8 ? 62 : FOV; this.cam.fov = this.baseFov; this.cam.updateProjectionMatrix();
     if (this.hud) { this.hud.width = w; this.hud.height = h; }
   }
 
@@ -88,10 +90,11 @@ export class LimeScene {
   /** Put the bench where the phone points (about half a metre away, a table's height below the eye). */
   placeNow() {
     this.cam.quaternion.copy(this.anchor.quat); const f = this.tmp.set(0, 0, -1).applyQuaternion(this.anchor.quat), p = placeBench(f, BENCH_DIST);
-    this.root.position.set(p.x, 0, p.z); this.root.rotation.y = p.yaw; this.benchY = p.y; this.benchPlaced = true;
+    this.root.position.set(p.x, p.y, p.z); this.root.rotation.y = p.yaw; this.root.scale.setScalar(BENCH_SCALE); this.benchY = 0; this.benchPlaced = true;
     if (this.world) this.setPhase(this.phase, true);
   }
-  benchY = -0.3;
+  /** the bench top in the bench's own frame (the frame itself sits at the table's height) */
+  benchY = 0; private baseFov = FOV;
 
   // ================================================================ phases: what is on the bench
   setPhase(phase: Phase, force = false) {
@@ -132,7 +135,7 @@ export class LimeScene {
   private addTool(id: string, obj: THREE.Object3D, pos: THREE.Vector3) { const kind = id as 'rod' | 'spatula'; this.world.tool(id, kind, pos, id === 'rod' ? 0.06 : 0.05); this.tools.set(id, obj); this.root.add(obj); }
   private makeStraw() { const { mesh, curve } = makeTube(this.o.recipes.straw, this.o.recipes.tubeR, '#ffd2e6'); const g = new THREE.Group(); g.add(mesh); return { obj: g as THREE.Object3D, curve }; }
   private jarPowder() { const n = this.nodes.get('jar'); if (!n) return; this.world.get('jar')!.vessel!.fill(0); }
-  private label(id: string, text: string, at: THREE.Vector3, color: string, w: number) { let l = this.labels.get(id); if (!l) { l = new Label(color, w); l.sprite.position.copy(at); this.labels.set(id, l); this.root.add(l.sprite); } l.set(text, color); return l; }
+  private label(id: string, text: string, at: THREE.Vector3, color: string, w: number) { let l = this.labels.get(id); if (!l) { l = new Label(color, w * LABEL_K); l.sprite.position.copy(at); this.labels.set(id, l); this.root.add(l.sprite); } l.set(text, color); return l; }
   private controlSetup() {
     const w = this.world, V = (x: number, z: number) => new THREE.Vector3(x, this.benchY, z), r = this.o.recipes;
     const t1 = w.get('tube')!; t1.vessel!.contents = { ml: 15, solidG: 0, props: { cloud: this.breath.turbidity, lime: Math.max(0, 1 - this.breath.dose), acid: 0 } };
@@ -211,7 +214,8 @@ export class LimeScene {
   /** A scripted hand: the same pointer interface, driven by a function of time. */
   setDemo(driver: ((t: number, w: World, scene: LimeScene) => Pointer | null) | null) { this.demoDriver = driver; this.demoT = 0; if (driver) this.setMode('demo'); else if (this.mode === 'demo') this.setMode('touch'); }
   private status() { this.o.onStatus?.({ hands: this.handStatus, mode: this.mode, quality: this.level }); }
-  setZoom(on: boolean) { this.zoomTarget = on ? 1 : 0; }
+  /** 0 = follow the phone, up to 1 = the full zoom into the tube */
+  setZoom(k: boolean | number) { this.zoomTarget = typeof k === 'boolean' ? (k ? 1 : 0) : k; }
   get zooming() { return this.zoomT > 0.5; }
 
   // ================================================================ the frame
@@ -238,9 +242,14 @@ export class LimeScene {
     const light = this.brightness.light; this.lightH.intensity = 0.9 * light; this.lightD.intensity = 1.3 * light; this.lightP.intensity = 0.5;
     // the zoom: the camera dollies to the tube and looks at it; otherwise it follows the phone
     this.zoomT += (this.zoomTarget - this.zoomT) * (1 - Math.exp(-dt * 2.6)); const z = this.zoomT;
-    const tube = this.world.get('tube'), tubeWorld = tube ? this.root.localToWorld(this.world.mouthWorld(tube).clone().add(new THREE.Vector3(0, -0.06, 0))) : new THREE.Vector3(0, this.benchY, -0.5);
+    const tube = this.world.get('tube'), tubeWorld = tube ? this.root.localToWorld(this.world.mouthWorld(tube).clone().add(new THREE.Vector3(0, -0.075, 0))) : new THREE.Vector3(0, this.benchY, -0.5);
     this.cam.quaternion.copy(this.anchor.quat);
-    if (z > 0.001) { const look = new THREE.Matrix4().lookAt(this.cam.position, tubeWorld, new THREE.Vector3(0, 1, 0)), q = new THREE.Quaternion().setFromRotationMatrix(look); this.cam.quaternion.slerp(q, z); const dir = tubeWorld.clone().normalize(); this.cam.position.copy(dir.multiplyScalar(tubeWorld.length() - 0.15 * z - (1 - z) * tubeWorld.length() * 0)); this.cam.position.multiplyScalar(z); this.cam.fov = FOV - 16 * z; this.cam.updateProjectionMatrix(); } else { this.cam.position.set(0, 0, 0); if (this.cam.fov !== FOV) { this.cam.fov = FOV; this.cam.updateProjectionMatrix(); } }
+    if (z > 0.001) {
+      // lens-style dolly: the camera slides toward the tube and turns to look at it; the further it goes the closer the view
+      const dist = tubeWorld.length(), dmin = 0.17, aim = tubeWorld.clone().add(new THREE.Vector3(0, -0.035 * z, 0)), look = new THREE.Matrix4().lookAt(this.cam.position.set(0, 0, 0), aim, new THREE.Vector3(0, 1, 0));
+      this.cam.quaternion.slerp(new THREE.Quaternion().setFromRotationMatrix(look), Math.min(1, z * 1.4));
+      this.cam.position.copy(tubeWorld).multiplyScalar(z * (1 - dmin / dist)); this.cam.fov = this.baseFov - 20 * z; this.cam.updateProjectionMatrix();
+    } else { this.cam.position.set(0, 0, 0); if (this.cam.fov !== this.baseFov) { this.cam.fov = this.baseFov; this.cam.updateProjectionMatrix(); } }
     this.cam.updateMatrixWorld(true);
     // rules
     const ptrs = this.pointers(); this.world.step(dt, nowMs, ptrs);
@@ -283,7 +292,7 @@ export class LimeScene {
     for (const [id, node] of this.nodes) {
       const p = w.get(id); if (!p || !p.visible) { node.group.visible = false; continue; }
       node.group.position.copy(p.pos); node.tilt = p.tilt; node.group.visible = true;
-      node.update(this.time, light, p.vessel!.contents.props, w.surfaceY(p));
+      node.update(this.time, light, p.vessel!.contents.props, w.surfaceY(p), BENCH_SCALE, this.root.position.y);
       const l = this.labels.get(id); if (l) { const top = this.world.mouthWorld(p); l.sprite.position.set(p.pos.x, top.y + 0.045, p.pos.z); l.set(`${NAMES[id] ?? id}${p.vessel!.ml > 0.5 ? `\n${p.vessel!.ml.toFixed(0)} mL` : ''}`, p.heldBy ? NEON.amber : NEON.cyan); l.sprite.visible = this.zoomT < 0.3; }
     }
     // tools: lying on the bench until held; then vertical (rod), tip down (spatula), upright (straw)
@@ -296,7 +305,7 @@ export class LimeScene {
     if (this.paper) { const f = w.get('funnel'); this.paper.visible = w.paperOn && !!f; if (f && this.paper.visible) { this.paper.position.set(f.pos.x, f.pos.y + 0.082, f.pos.z); setFold(this.paper, w.paperFold); const res = this.paper.getObjectByName('residue'); if (res) res.visible = f.vessel!.contents.solidG > 0.01; } }
     // the equation panel
     const eq = this.world && this.phase !== 'prepare' && this.phase !== 'setup' ? (this.breath.stage >= 2 ? EQ_CLEAR : EQ_FORM) : null;
-    this.equation.sprite.visible = !!eq && this.zoomT < 0.3; if (eq) { this.equation.set(showEq(eq)); this.equation.sprite.position.set(0.0, this.benchY + 0.3, -0.2); }
+    this.equation.sprite.visible = !!eq && this.zoomT < 0.3; if (eq) { this.equation.set(showEq(eq)); this.equation.sprite.position.set(0.1, this.benchY + 0.27, -0.14); }
   }
 
   // ---- the effects
@@ -321,7 +330,7 @@ export class LimeScene {
     this.cloudFor(this.cloudB, w.get('tube2') ?? null, this.gen, this.genIntensity, dt, 400); this.cloudFor(this.cloudC, w.get('tube3') ?? null, this.air, 0, dt, 300);
     const be = w.get('beaker'); if (be && be.vessel!.contents.props.cloud > 0.02) { const s2 = be.shape!; this.cloudBeaker.update(dt, this.time, { fraction: Math.min(1, be.vessel!.contents.props.cloud), origin: be.pos, y0: s2.y0, level: w.surfaceY(be) - be.pos.y, r: s2.radiusAt(0.04), tip: new THREE.Vector3(be.pos.x, be.pos.y + 0.02, be.pos.z), activity: w.swirl, cam: this.cam.quaternion, maxN: 300 }); } else this.cloudBeaker.update(dt, this.time, { fraction: 0, origin: this.tmp, y0: 0, level: 0, r: 0.01, tip: this.tmp, activity: 0, cam: this.cam.quaternion, maxN: 300 });
     // molecules: in the zoom
-    const showMol = this.zoomT > 0.55 && !!tube; this.molecules.group.visible = showMol;
+    const showMol = this.phase === 'zoom' && this.zoomT > 0.55 && !!tube; this.molecules.group.visible = showMol;
     if (showMol && tube) { const m = this.world.mouthWorld(tube); this.molecules.group.position.set(tube.pos.x, m.y - 0.07, tube.pos.z); const units = b.molecules; this.molecules.mesh.count = this.molecules.sphereCount; this.molecules.update(dt, this.time, this.breath.caco3 * 12, this.breath.stage >= 2 ? this.breath.bicarbonate * 12 : 0); void units; }
     for (const n of this.nodes.values()) n.setGlassFade(this.nodes.get('tube') === n ? 1 - 0.7 * this.zoomT : 1 - 0.95 * this.zoomT);
     this.root.children.forEach((c) => { if (c !== this.molecules.group && c.userData.hideInZoom) c.visible = this.zoomT < 0.4; });

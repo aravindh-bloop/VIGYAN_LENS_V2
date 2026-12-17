@@ -18,6 +18,8 @@ import { SettingsView } from './views/SettingsView';
 
 const LimeChapterView = lazy(() => import('./lime/LimeChapterView').then((m) => ({ default: m.LimeChapterView })));
 const LimeLearnView = lazy(() => import('./lime/LimeLearnView').then((m) => ({ default: m.LimeLearnView })));
+const LimeLabView = lazy(() => import('./lime/LimeLabView').then((m) => ({ default: m.LimeLabView })));
+const LimeRecordView = lazy(() => import('./lime/LimeRecordView').then((m) => ({ default: m.LimeRecordView })));
 const LIME_ID = 'chem-lime-water';
 const LabView = lazy(() => import('./views/LabView').then((m) => ({ default: m.LabView })));
 const WorldView = lazy(() => import('./world/WorldView').then((m) => ({ default: m.WorldView })));
@@ -96,8 +98,8 @@ export function App() {
       case 'scan': return <ScanView onCapture={(c) => fromPicture(c, 'photo')} onBack={() => navigate('/')} />;
       case 'settings': return <SettingsView onBack={() => navigate('/')} />;
       case 'lesson': if (route.id === LIME_ID) return <LimeLearnView />; return <LessonView onBack={goHome} onRetry={() => { lesson.reset(); navigate('/scan'); }} />;
-      case 'lab': return <LabView lessonId={route.id} />;
-      case 'record': return <RecordView lessonId={route.id} />;
+      case 'lab': return route.id === LIME_ID ? <LimeLabView /> : <LabView lessonId={route.id} />;
+      case 'record': return route.id === LIME_ID ? <LimeRecordView /> : <RecordView lessonId={route.id} />;
       case 'chapter': return route.id === LIME_ID ? <LimeChapterView /> : <ChapterView />;
       case 'explore': return <ExploreView />;
       case 'world': return <WorldView />;

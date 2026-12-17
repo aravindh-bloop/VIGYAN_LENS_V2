@@ -16,6 +16,8 @@ export type PackDeps = {
 export type PackStatus = 'cached' | 'downloaded';
 export type Pack = { manifest: PackManifest; status: PackStatus; blob(name: string): Promise<Blob>; text(name: string): Promise<string>; json<T>(name: string): Promise<T>; url(name: string): Promise<string>; dispose(): void };
 
+/** The type a cached file is served with (a .wasm must be application/wasm for streaming compilation). */
+const mimeOf = (name: string) => /\.wasm$/i.test(name) ? 'application/wasm' : /\.js$/i.test(name) ? 'text/javascript' : /\.json$/i.test(name) ? 'application/json' : 'application/octet-stream';
 const prefix = (id: string) => `/__pack/${id}/`;
 const keyOf = (id: string, sha: string, name: string) => `${prefix(id)}${sha}/${name}`;
 
@@ -78,7 +80,7 @@ export async function openPack(id: string, o: { onProgress?: (p: PackProgress) =
         for (;;) { const r = await reader.read(); if (r.done) break; chunks.push(r.value); got += r.value.length; o.onProgress?.({ loaded: done + got, total, file: f.name }); }
         const buf = new Uint8Array(got); let off = 0; for (const c of chunks) { buf.set(c, off); off += c.length; }
         if (got !== f.bytes || (await d.sha256(buf.buffer)) !== f.sha256) return null; // damaged or tampered: never kept
-        await d.cache.put(keyOf(id, f.sha256, f.name), new Response(buf, { headers: { 'content-type': 'application/octet-stream' } }));
+        await d.cache.put(keyOf(id, f.sha256, f.name), new Response(buf, { headers: { 'content-type': mimeOf(f.name) } }));
         done += f.bytes;
       }
       // drop files of older versions of this pack

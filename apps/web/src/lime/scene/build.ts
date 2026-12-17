@@ -58,7 +58,7 @@ export class VesselNode {
   private marks(r: VesselRecipe) {
     const pos: number[] = [], major = r.gradMajor ?? 2;
     r.grads!.forEach((y, i) => {
-      const R = this.shape.radiusAt(y - this.shape.y0) + 0.0026, span = (i + 1) % major === 0 ? 0.62 : 0.34;
+      const R = this.shape.radiusAt(y - this.shape.y0) + 0.0026, span = (i + 1) % major === 0 ? 0.42 : 0.22;
       const n = 8; for (let k = 0; k < n; k++) { const a0 = -span + (2 * span * k) / n, a1 = -span + (2 * span * (k + 1)) / n; pos.push(R * Math.sin(a0), y, R * Math.cos(a0), R * Math.sin(a1), y, R * Math.cos(a1)); }
     });
     const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -73,7 +73,7 @@ export class VesselNode {
 
 
   /** Per frame: place the liquid for the current volume, tilt and turbidity. */
-  update(time: number, light: number, tintBy: { cloud: number; lime: number; acid: number }, y: number) {
+  update(time: number, light: number, tintBy: { cloud: number; lime: number; acid: number }, y: number, worldScale = 1, worldY0 = 0) {
     this.tiltGroup.rotation.z = this.tilt;
     this.group.updateMatrixWorld(true);
     const solid = this.vessel.contents.solidG; this.sediment.visible = solid > 0.01; this.sediment.scale.setScalar(Math.min(1.6, 0.5 + solid * 1.2));
@@ -82,7 +82,7 @@ export class VesselNode {
     if (!show) return;
     const col = this.color.set(tintBy.acid > 0.5 ? '#f0d9a0' : tintBy.lime > 0.3 ? '#9fe7f2' : '#8ad8f0');
     for (const m of [this.liqMat, this.capMat]) {
-      const u = m.uniforms; u.uLevel!.value = y; u.uTurb!.value = tintBy.cloud; u.uTime!.value = time; u.uLight!.value = light;
+      const u = m.uniforms; u.uLevel!.value = worldY0 + y * worldScale; u.uTurb!.value = tintBy.cloud; u.uTime!.value = time; u.uLight!.value = light;
       (u.uColor!.value as THREE.Color).copy(col);
     }
     this.mInv.copy(this.tiltGroup.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(0, this.shape.y0, 0)).invert();
@@ -133,7 +133,7 @@ export function makeTube(points: V3[], radius: number, color = '#cfeaf5', glass 
 export function makeRack(r: Recipes) {
   const g = new THREE.Group(), { w, d, h, holes, holeR } = r.rack;
   const plate = (y: number) => { const s = new THREE.Shape(); s.moveTo(-w / 2, -d / 2); s.lineTo(w / 2, -d / 2); s.lineTo(w / 2, d / 2); s.lineTo(-w / 2, d / 2); s.closePath(); for (const [x, z] of holes) { const p = new THREE.Path(); p.absarc(x, -z, holeR, 0, Math.PI * 2, true); s.holes.push(p); } const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.006, bevelEnabled: false }).rotateX(-Math.PI / 2), matte('#2a3a52', 0.55)); m.position.y = y; return m; };
-  g.add(plate(h - 0.006), plate(h * 0.45));
+  g.add(plate(h - 0.006), plate(h * 0.25));
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, h, 8), steel()); leg.position.set(sx * (w / 2 - 0.006), h / 2, sz * (d / 2 - 0.006)); g.add(leg); }
   const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, 0.006, d)), new THREE.LineBasicMaterial({ color: NEON.cyan, transparent: true, opacity: 0.7 })); edge.position.y = h - 0.003; g.add(edge);
   return g;

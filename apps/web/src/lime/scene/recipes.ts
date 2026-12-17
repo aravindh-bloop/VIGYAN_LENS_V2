@@ -74,7 +74,7 @@ export function basicRecipes(): Recipes {
     rod: { len: 0.2, r: 0.004 }, spatula: { blade: [[0, 0], [0.008, 0.012], [0, 0.03], [-0.008, 0.012]], handle: 0.14, r: 0.004 },
     filter: { r: 0.045, h: 0.08 }, stopper: { top: 0.019, bottom: 0.014, h: 0.025 },
     straw: [[0, 0.1, 0], [0, 0.02, 0]], delivery: [[0, 0, 0], [0, 0.08, 0], [0.12, 0.08, 0], [0.12, 0, 0]], tubeR: 0.004,
-    rack: { w: 0.16, d: 0.05, h: 0.07, holes: [[-0.05, 0], [0, 0], [0.05, 0]], holeR: 0.011 }, ring: { R: 0.05, r: 0.003, rodH: 0.2 }, stand: { w: 0.12, d: 0.08, rodH: 0.3, rodR: 0.006 },
+    rack: { w: 0.16, d: 0.05, h: 0.05, holes: [[-0.05, 0], [0, 0], [0.05, 0]], holeR: 0.011 }, ring: { R: 0.05, r: 0.003, rodH: 0.2 }, stand: { w: 0.12, d: 0.08, rodH: 0.3, rodR: 0.006 },
     bench: { w: 0.9, d: 0.55, grid: 0.05 },
     lattice: line(12, (i) => [0, 0] as V2).map((_, i) => [((i % 3) - 1) * 0.012, Math.floor(i / 6) * 0.012, (Math.floor((i % 6) / 3) - 0.5) * 0.012] as V3),
   };

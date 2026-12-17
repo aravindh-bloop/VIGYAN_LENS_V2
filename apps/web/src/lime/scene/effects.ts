@@ -121,7 +121,7 @@ export class Cloud {
     this.n = n; this.base = new Float32Array(n * 3); this.ang = new Float32Array(n); this.scale = new Float32Array(n); this.seed = new Float32Array(n);
     let s = 12345; const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
     for (let i = 0; i < n; i++) { this.base[i * 3] = Math.sqrt(rnd()); this.base[i * 3 + 1] = rnd(); this.base[i * 3 + 2] = rnd() * 6.283; this.ang[i] = rnd() * 6.283; this.seed[i] = rnd(); }
-    this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: softSprite(), transparent: true, depthWrite: false, opacity: 0.5, color: '#fbf9f2' }), n);
+    this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: softSprite(), transparent: true, depthWrite: false, opacity: 0.78, color: '#fbf9f2' }), n);
     this.mesh.frustumCulled = false; this.mesh.count = 0; this.mesh.renderOrder = 4;
   }
   /** `fraction` of the particles shown (follows the CaCO3 present); they live inside the vessel between y0 and `level`, at radius up to r. */
@@ -139,7 +139,7 @@ export class Cloud {
       const grow = Math.min(1, this.scale[i]!);
       const px = o.origin.x + Math.cos(th) * rr, pz = o.origin.z + Math.sin(th) * rr;
       dummy.position.set(px + (o.tip.x - px) * (1 - grow) * 0.7, y + (o.tip.y - y) * (1 - grow) * 0.5, pz + (o.tip.z - pz) * (1 - grow) * 0.7);
-      dummy.quaternion.copy(o.cam); dummy.scale.setScalar((0.0075 + this.seed[i]! * 0.007) * (0.3 + grow * 0.9)); dummy.updateMatrix(); this.mesh.setMatrixAt(live++, dummy.matrix);
+      dummy.quaternion.copy(o.cam); dummy.scale.setScalar((0.0095 + this.seed[i]! * 0.009) * (0.3 + grow * 0.9)); dummy.updateMatrix(); this.mesh.setMatrixAt(live++, dummy.matrix);
     }
     this.shown = live; this.mesh.count = live; this.mesh.instanceMatrix.needsUpdate = true;
   }

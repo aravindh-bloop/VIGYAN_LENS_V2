@@ -11,3 +11,31 @@
 .eq { padding: 10px 12px; border-radius: 16px; border: 3px solid var(--ink); background: var(--cream); display: grid; gap: 2px; position: relative; }
 .eq b { font: 700 20px/1.3 "Noto Serif", Georgia, serif; } .eq small { color: var(--muted); } .eq em { font-style: normal; font-weight: 700; color: var(--grass-deep); font-size: 13px; }
 .eq-n { position: absolute; right: 10px; top: 8px; width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--sun); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+
+/* ---- the AR lab screen */
+.lime-view { position: fixed; inset: 0; z-index: 12; background: #05101c; }
+.lime-stage { background: #05101c; } .ar-hud { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.lime-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(120% 90% at 50% 45%, rgba(3,10,20,0.05) 30%, rgba(3,10,20,0.62) 100%); }
+.lime-top { position: absolute; top: calc(74px + var(--safe-top)); left: 10px; right: 10px; z-index: 4; display: grid; gap: 8px; pointer-events: none; } .lime-top > * { pointer-events: auto; }
+.lime-top .tutor-bubble { margin: 0; }
+.lime-note { margin: 0; padding: 6px 12px; border-radius: 14px; border: 2.5px solid var(--ink); background: var(--cream); font-weight: 600; font-size: 14px; width: fit-content; }
+.lime-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.lime-view .hand-status { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 2.5px solid var(--ink); background: var(--paper); font-weight: 700; font-size: 13.5px; }
+.lime-view .hand-status.grip { background: #b8f08a; } .lime-view .hand-status.seen { background: #c8f2ff; } .lime-view .hand-status.lost, .lime-view .hand-status.slow { background: #ffd9d6; }
+.lime-bottom { position: absolute; left: 10px; right: 10px; bottom: calc(10px + var(--safe-bottom)); z-index: 5; display: grid; gap: 8px; }
+.lime-panel { padding: 10px 12px; border-radius: 22px; border: 3px solid var(--ink); background: var(--cream); box-shadow: var(--pop); display: grid; gap: 6px; }
+.breath-row { display: flex; align-items: center; gap: 10px; } .breath-row small { font-weight: 700; white-space: nowrap; }
+.meter { flex: 1; height: 16px; border-radius: 999px; border: 3px solid var(--ink); background: #fff; overflow: hidden; } .meter i { display: block; height: 100%; background: var(--sky); transition: width 90ms; } .meter.on i { background: var(--grass); }
+.lime-curve { width: 100%; height: 86px; display: block; border-radius: 14px; border: 2.5px solid var(--ink); background: #fff; }
+.lime-tilt { display: grid; gap: 4px; padding: 8px 12px; border-radius: 18px; border: 3px solid var(--ink); background: var(--cream); font-weight: 700; font-size: 13px; } .lime-tilt input { width: 100%; accent-color: var(--grass); height: 28px; }
+.lime-modes { display: flex; gap: 6px; } .lime-modes button { flex: 1; min-height: 44px; border-radius: 14px; border: 3px solid var(--ink); background: var(--paper); font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-shadow: var(--pop-sm); } .lime-modes button.on { background: var(--sun); }
+.lime-nav { gap: 8px; } .lime-nav .btn { min-height: 52px; padding: 0 12px; font-size: 16px; }
+.compare { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; } .compare > div { display: grid; gap: 4px; justify-items: center; } .compare b { font-size: 13px; }
+.swatch { width: 44px; height: 44px; border-radius: 12px; border: 3px solid var(--ink); background: color-mix(in srgb, #f4f1ea calc(var(--v) * 100%), #bfeaf5); }
+.eq-morph { display: grid; gap: 2px; padding: 6px 10px; border-radius: 14px; border: 2.5px solid var(--ink); background: #fff; animation: x-in 300ms ease; } .eq-morph b { font: 700 18px/1.3 "Noto Serif", Georgia, serif; } .eq-bar { height: 10px; border-radius: 99px; border: 2px solid var(--ink); background: #fff; overflow: hidden; } .eq-bar i { display: block; height: 100%; background: var(--grass); transition: width 200ms; }
+@keyframes x-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.verdict { padding: 8px 12px; border-radius: 14px; border: 2.5px solid var(--ink); background: #ffe9d6; } .verdict.good { background: #dcffc4; }
+.mini { width: 100%; border-collapse: collapse; } .mini td, .mini th { padding: 6px 4px; border-bottom: 2px dashed rgba(30,42,58,0.2); text-align: left; font-size: 14px; }
+
+.lime-top .tutor-bubble { padding: 8px 10px; } .lime-top .tutor-text { font-size: 15px; line-height: 1.3; } .lime-top .tutor-text p { margin: 0 0 4px; }
+.lime-top .tutor-avatar { transform: scale(0.8); }

@@ -6,7 +6,7 @@ import { QuizSheet } from '../components/QuizSheet';
 import { navigate } from '../lib/nav';
 import { tap } from '../lib/haptics';
 import { getLanguage, setLanguage, type Lang } from '../lib/prefs';
-import { packCached } from '../lib/packs';
+import { openPack, packCached } from '../lib/packs';
 import { CHAPTER, LIME_CHAPTER, STAGE_ORDER, STAGE_TEXT, UI, limeQuiz, type StageId } from './content';
 import { useLime } from './store';
 import './lime.css';
@@ -21,12 +21,18 @@ export function LimeChapterView() {
   const lime = useLime();
   const [lang, setLang] = useState<Lang>(getLanguage());
   const [quiz, setQuiz] = useState(false);
-  const [offlineReady, setOfflineReady] = useState(false);
+  const [offlineReady, setOfflineReady] = useState(false), [dl, setDl] = useState<number | null>(null), [dlFail, setDlFail] = useState(false);
   useEffect(() => { lime.open(); void packCached('lime-lab').then(setOfflineReady); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const list = stages(lime.done, lime.prediction.second !== undefined);
   const next = list.find((s) => !s.done);
   const doneCount = list.filter((s) => s.done).length;
   const open = (id: StageId) => { tap(); if (id === 'quiz') setQuiz(true); else navigate(stagePath(id)); };
+  /** Fetch both packs now (about 11 MB over the network, once) so the whole lab, hand tracking included, works offline. */
+  async function prefetch() {
+    tap(); setDlFail(false); setDl(0);
+    const a = await openPack('lime-lab'), b = await openPack('mediapipe-hands', { onProgress: (p) => setDl(Math.round((p.loaded / p.total) * 100)) });
+    setDl(null); const ok = !!a && !!b; setOfflineReady(ok); setDlFail(!ok);
+  }
   const toggle = () => { const l: Lang = lang === 'en' ? 'ta' : 'en'; setLanguage(l); setLang(l); lime.set({ language: l }); };
   return (
     <main className="page chapter-page">
@@ -44,6 +50,8 @@ export function LimeChapterView() {
         <p className="muted">{CHAPTER.promise[lang]}</p>
         <div className="hero-stats"><span><Icon name="clock" size={16} /> 20 min</span><span><Icon name="mic" size={16} /> {lang === 'en' ? 'Microphone' : 'மைக்'}</span><span><Icon name="hand" size={16} /> AR</span>{offlineReady && <span>✓ {lang === 'en' ? 'Offline ready' : 'இணைப்பின்றி தயார்'}</span>}</div>
         <p className="small muted">{CHAPTER.virtual[lang]}</p>
+        {!offlineReady && <button className="btn small-btn" disabled={dl !== null} onClick={() => void prefetch()}><Icon name="download" size={18} /> {dl !== null ? `${dl}%` : lang === 'en' ? 'Download for offline (about 11 MB, once)' : 'இணைப்பின்றி பயன்படுத்த பதிவிறக்கு (சுமார் 11 MB, ஒருமுறை)'}</button>}
+        {dlFail && <p className="small warn">{lang === 'en' ? 'Could not download. The basic lab still works.' : 'பதிவிறக்க முடியவில்லை. அடிப்படை ஆய்வகம் இயங்கும்.'}</p>}
         <div className="progress-bar" aria-label={`${doneCount} of ${list.length} done`}><span style={{ width: `${(doneCount / list.length) * 100}%` }} /></div>
       </section>
       <ol className="journey">

@@ -56,7 +56,7 @@ export class World {
   /** The world height of the liquid surface in a vessel prop. */
   surfaceY(p: Prop) { return p.pos.y + p.shape!.y0 * Math.cos(p.tilt) + p.shape!.level(p.vessel!.ml, p.tilt); }
   rackHole(k: number, out = new THREE.Vector3()) { const [x, z] = this.recipes.rack.holes[k]!; return out.set(this.rackPos.x + x, this.rackPos.y, this.rackPos.z + z); }
-  tubeSeatY() { return this.rackPos.y + this.recipes.rack.h * 0.45 + 0.006; }
+  tubeSeatY() { return this.rackPos.y + this.recipes.rack.h * 0.25 + 0.006; }
 
   /** Trace the arc of a stream from a lip: which vessel's mouth does it fall into, and where does it land? */
   trace(origin: THREE.Vector3, v0: THREE.Vector3, ignore: string): { target: string; landing: THREE.Vector3; t: number } {
