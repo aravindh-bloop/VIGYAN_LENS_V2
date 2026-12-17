@@ -17,7 +17,7 @@ import { speak, stopSpeaking } from '../lib/speech';
 import { navigate } from '../lib/nav';
 import { tap, success } from '../lib/haptics';
 import { Icon } from '../components/Icon';
-import { PerfHud } from './PerfHud';
+import { PerfHud, toggleHud } from './PerfHud';
 import { askTutor } from './planner';
 import { CameraPreview } from './CameraPreview';
 
@@ -67,6 +67,8 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
   const [picked, setPicked] = useState<number | null>(null);
   const [right, setRight] = useState(prog.quiz?.right ?? 0);
   const online = useOnline();
+  const [hudTick, setHudTick] = useState(0);
+  const taps = useRef({ n: 0, at: 0 });
   const stageEl = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const measurer = useRef<Measurer | null>(null);
@@ -274,11 +276,11 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
     <main className="lab-run">
       <header className="topbar dark">
         <button className="icon-btn" onClick={() => navigate('/')} aria-label="Back"><Icon name="back" /></button>
-        <span className="topbar-title">{title}</span>
+        <span className="topbar-title" onClick={() => { const k = taps.current, now = Date.now(); k.n = now - k.at < 600 ? k.n + 1 : 1; k.at = now; if (k.n >= 5) { k.n = 0; toggleHud(); setHudTick((x) => x + 1); } }}>{title}</span>
         <span className={`net ${online ? 'on' : 'off'}`}>{online ? '' : u('offline', lang)}</span>
         <button className="icon-btn" onClick={toggleLang} aria-label="Language">{lang === 'en' ? 'த' : 'En'}</button>
       </header>
-      <div className="stage-wrap"><div ref={stageEl} className="ar-stage dark" />{module.preview === 'camera' && <CameraPreview />}<PerfHud stage={stage} /></div>
+      <div className="stage-wrap"><div ref={stageEl} className="ar-stage dark" />{module.preview === 'camera' && <CameraPreview />}<PerfHud stage={stage} tick={hudTick} /></div>
       <ol className="dots">{PHASES.map((p, i) => <li key={p} className={i === phaseIdx ? 'now' : i < phaseIdx ? 'past' : ''} onClick={() => i <= phaseIdx && go(i)} />)}</ol>
       <section className="lab-body">
         <div className="tutor">

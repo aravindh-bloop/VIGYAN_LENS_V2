@@ -97,3 +97,54 @@ only the Gemini API key and the Groq key, keys only on the server.
 30. **Licence.** LICENSE (Apache-2.0) and NOTICE are kept.
 31. **Not done, on purpose** (pendulum first): Speed of Sound, Projectile, voice tutor tools, ARCore, a release
     (signed) APK.
+
+## Round 2: the experiment engine (2026-12-17)
+
+32. **One runner, many specs.** Every experiment is a spec (JSON: nine phases, English and Tamil text, gates, quiz) plus a
+    measurement module and an AR scene. `engine/Runner.tsx` walks the nine phases (learn, predict, setup, measure,
+    compare, analyse, explore, explain, quiz, then the lab record). The phase names are the pendulum chapter's
+    (architecture.md). The original pendulum chapter (`views/LabView.tsx`) is untouched; the engine's pendulum is a second,
+    multi-length version beside it, reusing `physics/period.ts` and `physics/fit.ts`.
+33. **Content is pre-baked, so a built-in experiment makes zero model calls.** The tutor's words, the prediction question,
+    the explanation and the quiz are in the spec. The models are used for three things only: planning a new chapter,
+    open-ended questions, and a personal note on the student's results.
+34. **The validator lives in `packages/shared`** (hand-written, no schema library) and runs on both sides: the server
+    validates what a model plans, the app validates what it loads.
+35. **A model never writes a full spec.** It writes a compact draft (`ExperimentDraft`: texts, a few numbers, the choice of
+    generic AR model). `draftToSpec` builds the nine phases in code, so the structure is always valid, and the output is
+    short (faster). An invalid draft is sent back once with the problems listed; if that fails too, a scripted
+    fallback spec is returned (and not cached). All arithmetic (graph points, paths) is `evalFn` in code.
+36. **Routing to a built-in is by tags and needs two shared words** (`BUILT_IN_TAGS`), on the phone first (typed words
+    and the words of a scanned page), so those cases are instant and offline. The same table is used by the server.
+37. **Scanned pages reach the planner as text.** The lesson call already read the page with Gemini vision; reading it
+    again would double the cost. The server route also accepts an image (`/api/experiments/plan`, Gemini vision) but the
+    app does not use it today. It is **untested against the live models**: no API keys are on the machine used for this
+    round, so only the assembly, validation and fallback are tested (with mocked drafts).
+38. **The sensor service owns every sensor.** A channel starts with its first listener and stops with its last; an
+    experiment may only use the channels of its current phase (`claim`), so camera + mic + fast sensors never run
+    together by accident; everything stops when the app is hidden and when the experiment closes. Motion is capped at
+    50 Hz, the compass at 20 Hz, the microphone at 20 frames/s, camera frames are 64×48 and at most 30/s.
+39. **Simulated Demo Mode is explicit.** The student switches it on (or accepts it when a sensor does not answer); each
+    experiment registers its own simulator, which feeds the same listeners. The runner shows it as "Demo mode".
+40. **The compass uses a native plugin** (`VigyanSensorsPlugin`, `TYPE_MAGNETIC_FIELD`), because the Generic Sensor API is
+    not reliable in WebViews; the plugin registers its sensor only between start and stop and unregisters on pause. The
+    same plugin has a torch fallback for when the camera track refuses the torch constraint. **Both are untested on a device.**
+41. **Magnet Hunt uses the change in field magnitude, not the vector.** Turning the phone turns the Earth's field in the
+    phone's axes, which a vector difference would show as a magnet. |B| − |B₀| does not change when the phone only
+    turns. The arrow uses the vector difference and is only trusted while the phone is slid flat without turning
+    (the hint says so). The pole shown (field into or out of the screen) assumes the phone lies screen-up over the magnet.
+42. **pH is an estimate and says so.** A white-paper reference corrects the light's tint; the hue of the liquid goes
+    through a red-cabbage table (published colours, not calibrated by us) to a pH with ±1. The phone's own auto
+    white-balance is the main remaining error.
+43. **Pulse peaks use sub-sample positions.** At 30 fps and 160 bpm a beat is ~11 samples, so whole-sample peaks gave
+    a 3.6 bpm error (a unit test found it); a parabola through each peak's top three samples fixes it.
+44. **The dice are virtual.** A shake (or a tap) rolls a die whose face comes from `crypto.getRandomValues` (no modulo
+    bias); the shake only triggers it. "Fast roll ×50" is labelled virtual.
+45. **AR rules are in the stage, not in each scene**: 30 fps cap, render only when something moves or changes, loop
+    stopped while the page is hidden, everything disposed on exit, pixel ratio ≤ 1.5, low-power GPU hint, no lights
+    (flat neon materials). Particles, bars and pips are instanced meshes.
+46. **APK growth is measured, not estimated**: release APK 12,722,396 bytes against 12,649,859 for v1.2.0 (+72,537 bytes,
+    0.57%). The "6.4 MB" in the brief is the old debug APK of Round 1, not the baseline.
+47. **Not built in this round: P1 (Speed Trap, Sound Lab, Fizz Rate Lab) and P2 (Reaction Builder, Breathing Lab, Leaf Lab,
+    Triangle Angle Sum).** The brief says to finish P0 fully rather than do everything partly; the engine, the sensor
+    service (microphone, camera frames) and the AR kit already cover what those need.
