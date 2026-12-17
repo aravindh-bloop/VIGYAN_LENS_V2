@@ -65,6 +65,7 @@ export class World {
       const prevY = p.y; v.y -= G * dt; p.addScaledVector(v, dt);
       if (v.y < 0) for (const o of this.props.values()) {
         if (o.id === ignore || !o.visible || !o.vessel) continue;
+        if (o.kind === 'flask' && this.props.get('funnel')?.placed === 'flask') continue; // the funnel sits in the neck: the flask's mouth is covered
         const m = this.mouthWorld(o);
         if (prevY >= m.y && p.y < m.y && landsIn(p.x, p.z, m.x, m.z, o.shape!.mouthR * 0.95)) return { target: o.id, landing: new THREE.Vector3(p.x, Math.max(this.surfaceY(o), m.y - 0.06), p.z), t };
       }
