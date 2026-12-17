@@ -13,8 +13,16 @@ type Cum = { h: Float64Array; v: Float64Array };
 
 export class VesselShape {
   readonly capacityMl: number; readonly height: number; readonly mouthR: number;
+  /** the height of the inside bottom above the vessel's base point (the glass floor's thickness) */
+  readonly y0: number;
+  readonly inner: Profile; readonly lip: { r: number; y: number };
   private tables: Cum[] = [];
-  constructor(readonly inner: Profile, readonly lip: { r: number; y: number } = { r: inner[inner.length - 1]![0], y: inner[inner.length - 1]![1] }) {
+  /** `inner` and `lip` are as the recipe gives them (heights from the outside base); levels are measured from the inside bottom. */
+  constructor(innerProfile: Profile, lipPoint?: { r: number; y: number }) {
+    this.y0 = innerProfile[0]![1];
+    const inner: Profile = innerProfile.map(([r, y]) => [r, y - this.y0] as [number, number]);
+    this.inner = inner;
+    this.lip = lipPoint ? { r: lipPoint.r, y: lipPoint.y - this.y0 } : { r: inner[inner.length - 1]![0], y: inner[inner.length - 1]![1] };
     this.height = inner[inner.length - 1]![1]; this.mouthR = inner[inner.length - 1]![0];
     const cells: { r: number; y: number; dv: number }[] = [];
     const NY = 30, NR = 8;
