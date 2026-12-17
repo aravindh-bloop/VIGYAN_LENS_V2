@@ -3,6 +3,7 @@
 
 export * from './tools';
 export * from './experiment';
+export * from './draft';
 
 /** Where a lesson came from. */
 export type SourceKind = 'photo' | 'pdf' | 'concept';

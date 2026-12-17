@@ -12,6 +12,8 @@ import { CHAPTER_PLAN, chapterLessonId } from './lib/chapter';
 import type { CaptureResult } from './lib/capture';
 import { useLesson } from './lib/lesson';
 import { navigate } from './lib/nav';
+import { matchBuiltIn } from './engine/registry';
+import { wordsOf } from './engine/spec';
 import { mark } from './lib/timing';
 import { LessonView } from './views/LessonView';
 import { ScanView } from './views/ScanView';
@@ -88,8 +90,12 @@ export function App() {
 
   const fromPicture = useCallback((c: CaptureResult, source: 'photo' | 'pdf' = 'photo') =>
     startLesson(c.previewUrl, (signal, onEvent) => createLesson(c.blob, onEvent, { signal, source })), [startLesson]);
-  const fromWords = useCallback((text: string) =>
-    startLesson(undefined, (signal, onEvent) => createConceptLesson(text, onEvent, { signal })), [startLesson]);
+  const fromWords = useCallback((text: string) => {
+    // a typed idea that matches a built-in experiment opens it at once: no network, no model
+    const hit = matchBuiltIn(wordsOf(text));
+    if (hit) { navigate(`/lab/${hit.id}`); return Promise.resolve(); }
+    return startLesson(undefined, (signal, onEvent) => createConceptLesson(text, onEvent, { signal }));
+  }, [startLesson]);
 
   const goHome = () => { lesson.reset(); navigate('/'); };
   const screen = (): ReactNode => {

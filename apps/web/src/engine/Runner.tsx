@@ -18,6 +18,7 @@ import { navigate } from '../lib/nav';
 import { tap, success } from '../lib/haptics';
 import { Icon } from '../components/Icon';
 import { PerfHud } from './PerfHud';
+import { askTutor } from './planner';
 import { CameraPreview } from './CameraPreview';
 
 const EMPTY: MeasureState = { status: 'idle', live: {}, trials: [] };
@@ -28,7 +29,7 @@ const UI = {
   noSensor: { en: 'This phone did not send data from the sensor. You can try again, or use the demo mode.', ta: 'சென்சாரிடமிருந்து தரவு வரவில்லை. மீண்டும் முயலலாம், அல்லது டெமோ முறையைப் பயன்படுத்தலாம்.' },
   predicted: { en: 'You predicted', ta: 'உங்கள் ஊகம்' }, measured: { en: 'The phone measured', ta: 'போன் அளந்தது' }, noGuess: { en: 'You skipped the guess. Next time, guess first: it makes the result mean more.', ta: 'நீங்கள் ஊகிக்கவில்லை. அடுத்த முறை முதலில் ஊகியுங்கள்.' },
   record: { en: 'Lab record', ta: 'ஆய்வுப் பதிவு' }, share: { en: 'Share', ta: 'பகிர்' }, restart: { en: 'Do it again', ta: 'மீண்டும் செய்' }, score: { en: 'Quiz score', ta: 'வினாடி வினா மதிப்பெண்' },
-  trials: { en: 'trials', ta: 'முயற்சிகள்' }, needMore: { en: 'Finish at least', ta: 'குறைந்தது இத்தனை முடிக்கவும்' }, home: { en: 'Done', ta: 'முடிந்தது' },
+  trials: { en: 'trials', ta: 'முயற்சிகள்' }, note: { en: 'Your tutor says:', ta: 'உங்கள் ஆசிரியர்:' }, ask: { en: 'Ask', ta: 'கேள்' }, askPh: { en: 'Ask the tutor anything about this…', ta: 'இதைப் பற்றி எதையும் கேளுங்கள்…' }, needNet: { en: 'Questions need the internet. The experiment itself works offline.', ta: 'கேள்விகளுக்கு இணையம் தேவை. சோதனை இணையமின்றி இயங்கும்.' }, needMore: { en: 'Finish at least', ta: 'குறைந்தது இத்தனை முடிக்கவும்' }, home: { en: 'Done', ta: 'முடிந்தது' },
 };
 const u = (k: keyof typeof UI, lang: Lang) => UI[k][lang];
 
@@ -59,6 +60,10 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
   const [probe, setProbe] = useState<'idle' | 'checking' | 'ok' | 'missing'>('idle');
   const [demo, setDemo] = useState(sensors.isDemo);
   const [quizAt, setQuizAt] = useState(0);
+  const [note, setNote] = useState<string | null>(null);
+  const [question, setQuestion] = useState('');
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
   const [right, setRight] = useState(prog.quiz?.right ?? 0);
   const online = useOnline();
@@ -81,7 +86,7 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
       stage.current?.setInput({ measure: s });
       if (!tick) tick = window.setTimeout(() => { tick = 0; setM(latest); }, 100); // React sees ~10 updates a second; the scene sees all
     });
-    const st = new Stage(stageEl.current!, module.createScene(), { measure: me.state, phase: spec.phases[phaseIdx]!.ar, prediction: prog.prediction, params: paramsRef.current, tilt: { pitch: 0, roll: 0, yaw: 0 } });
+    const st = new Stage(stageEl.current!, module.createScene(spec), { measure: me.state, phase: spec.phases[phaseIdx]!.ar, prediction: prog.prediction, params: paramsRef.current, tilt: { pitch: 0, roll: 0, yaw: 0 } });
     stage.current = st;
     return () => { off(); clearTimeout(tick); me.stop(); st.dispose(); stage.current = null; sensors.release(); freeScreen(); stopSpeaking(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -97,6 +102,19 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
     return () => stopSpeaking();
   }, [phaseIdx, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { stage.current?.setInput({ params, prediction: prog.prediction }); }, [params, prog.prediction]);
+
+  // prefetch: while the student reads the analysis, the tutor's note for the NEXT phase (explain) is fetched in the background
+  const fetched = useRef('');
+  useEffect(() => {
+    if (phase.id !== 'analyse' || !online || !(m.trials.length || prog.trials.length)) return;
+    const results = module.record({ ...EMPTY, trials: m.trials.length ? m.trials : prog.trials }, 'en'), key = results.join('|') + lang;
+    if (fetched.current === key) return; fetched.current = key;
+    const ctl = new AbortController();
+    askTutor({ mode: 'feedback', title: spec.title.en, results, language: lang, signal: ctl.signal }).then(setNote).catch(() => {});
+    return () => ctl.abort();
+  }, [phaseIdx, online, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  // keep the trials so the record and the note survive leaving the app
+  useEffect(() => { if (m.trials.length && m.trials.length !== prog.trials.length) { const p = { ...prog, trials: m.trials }; setProg(p); saveProgress(spec.id, p); } }, [m.trials.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = useCallback((i: number) => { tap(); setPhaseIdx(Math.max(0, Math.min(PHASES.length - 1, i))); setRecord(false); }, []);
   const toggleLang = () => { const l: Lang = lang === 'en' ? 'ta' : 'en'; setLanguage(l); setLang(l); };
@@ -159,6 +177,10 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
       case 'measure': case 'explore': return (
         <div className="card">
           <Readout m={m} lang={lang} />
+          {module.liveParams && module.params?.map((p) => (
+            <label key={p.key} className="slider"><span>{t(p.label, lang)}: <b>{params[p.key]} {p.unit}</b></span>
+              <input type="range" min={p.min} max={p.max} step={p.step} value={params[p.key]} onChange={(e) => setParams({ ...params, [p.key]: Number(e.target.value) })} /></label>
+          ))}
           <div className="row">
             {m.status === 'running' || m.status === 'calibrating' ? <button className="btn big" onClick={() => measurer.current!.stop()}><Icon name="close" /> {u('stop', lang)}</button>
               : <button className="btn primary big" onClick={() => void begin()}><Icon name="play" /> {finishedTrials ? u('again', lang) : u('start', lang)}</button>}
@@ -174,9 +196,33 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
         </div>
       );
       case 'analyse': return <div className="card"><ul className="lines">{module.record(m.trials.length ? m : { ...m, trials: prog.trials }, lang).map((l, i) => <li key={i}>{l}</li>)}</ul></div>;
+      case 'explain': return tutorCard();
       case 'quiz': return record ? recordCard() : quizCard();
       default: return null;
     }
+  }
+  /** The tutor's personal note on the student's results (fetched in the background while they were analysing) and the
+   *  follow-up question box. Offline or failing, the scripted explanation above stays and this says so. */
+  function tutorCard() {
+    const results = module.record({ ...EMPTY, trials: m.trials.length ? m.trials : prog.trials, result: m.result }, 'en');
+    const ask = async () => {
+      const text = question.trim(); if (text.length < 2) return;
+      setAsking(true); setAnswer(null);
+      try { setAnswer(await askTutor({ mode: 'question', title: spec.title.en, results, question: text, language: lang })); }
+      catch (e) { setAnswer(online ? String((e as Error).message) : u('needNet', lang)); }
+      setAsking(false);
+    };
+    return (
+      <div className="card">
+        {note && <p className="note" lang={lang}><b>{u('note', lang)}</b> {note}</p>}
+        <form className="ask-row" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
+          <input className="field" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={u('askPh', lang)} maxLength={200} />
+          <button className="btn primary" disabled={asking || question.trim().length < 2 || !online}>{asking ? '…' : u('ask', lang)}</button>
+        </form>
+        {!online && <small className="muted">{u('needNet', lang)}</small>}
+        {answer && <p lang={lang}>{answer}</p>}
+      </div>
+    );
   }
   function bump(d: number) {
     const a = spec.phases[1]!.ask; if (a?.kind !== 'number') return;

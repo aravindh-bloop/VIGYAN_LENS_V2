@@ -37,13 +37,15 @@ export type ExperimentModule = {
   /** the measurement: made when the experiment opens, disposed when it closes */
   createMeasurer(ctx: MeasureContext): Measurer;
   /** the AR scene */
-  createScene(): ArScene;
+  createScene(spec: ExperimentSpec): ArScene;
   /** trials needed before the student may move on from the measuring phases (default 1) */
   minTrials?: number;
   /** show the live camera picture (with a square on the patch being read) while measuring */
   preview?: 'camera';
   /** buttons shown while measuring; a tap calls measurer.poke(id) (e.g. "+1 cm") */
   actions?: { id: string; label: { en: string; ta: string } }[];
+  /** show the params as sliders while measuring (planned experiments move through a model with them) */
+  liveParams?: boolean;
   /** inputs the student sets in the setup phase (a distance, a length): shown as steppers by the runner */
   params?: { key: string; label: { en: string; ta: string }; unit: string; min: number; max: number; step: number; start: number }[];
   /** the sentence on the lab record: results in words */
