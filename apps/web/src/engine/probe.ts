@@ -6,6 +6,7 @@ if (typeof window !== 'undefined' && new URLSearchParams(location.search).has('p
   (window as unknown as { __vigyan: unknown }).__vigyan = {
     stages: () => Stage.live, loops: () => Stage.looping, sensors: () => sensors.active().length, demo: () => sensors.isDemo,
     lastDispose: () => Stage.lastDispose,
+    selfCheck: (seconds?: number, only?: string[]) => import('./selfcheck').then((m) => m.selfCheck(seconds, only)),
     heap: () => { (window as unknown as { gc?: () => void }).gc?.(); return (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0; },
   };
 }

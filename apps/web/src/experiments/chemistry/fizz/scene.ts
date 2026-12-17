@@ -9,7 +9,7 @@ import { LivePlot } from '../../../ar/kit/plot';
 
 export class FizzScene implements ArScene {
   private kit!: Kit; private beaker = new Beaker(0.8, 1.9); private bubbles = new Particles(160, '#e8fbff', 0.05); private co2 = new Particles(80, NEON.lime, 0.06);
-  private plot!: LivePlot; private bars!: THREE.InstancedMesh; private d = new THREE.Object3D(); private acc = 0; private acc2 = 0; private shown = ''; private barH = new Float32Array(4);
+  private plot!: LivePlot; private bars!: THREE.InstancedMesh; private d = new THREE.Object3D(); private acc = 0; private acc2 = 0; private shown = ''; private was = 0; private barH = new Float32Array(4);
   private box = new THREE.Box3(new THREE.Vector3(-0.7, -0.9, -0.5), new THREE.Vector3(0.7, 0.75, 0.5));
 
   mount(kit: Kit) {
@@ -27,7 +27,10 @@ export class FizzScene implements ArScene {
     if (i.phase !== this.shown) this.layout(i.phase);
     const m = i.measure, L = this.kit.labels, v = this.kit.view;
     if (this.beaker.group.visible) {
-      const fizz = m.live.fizz ?? 0, rate = Math.min(1, fizz / 25) * 90; // bubbles a second
+      const fizz = m.live.fizz ?? 0;
+      if (fizz > 6 && this.was <= 6) for (let k = 0; k < 40; k++) this.bubbles.spawn((Math.random() - 0.5) * 1.1, -0.85, (Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 0.6, 0.8 + Math.random() * 0.9, 0, 2.2, 1); // hero moment: it starts with a burst
+      this.was = fizz;
+      const rate = Math.min(1, fizz / 25) * 90; // bubbles a second
       this.acc += dt * rate; this.acc2 += dt * rate * 0.25;
       while (this.acc >= 1) { this.acc -= 1; this.bubbles.spawn((Math.random() - 0.5) * 1.1, -0.85, (Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 0.15, 0.4 + Math.random() * 0.4, 0, 2.4, 0.6 + Math.random() * 0.8); }
       while (this.acc2 >= 1) { this.acc2 -= 1; this.co2.spawn((Math.random() - 0.5) * 0.9, this.beaker.surfaceY, 0, (Math.random() - 0.5) * 0.3, 0.5, 0, 2.5, 1); }

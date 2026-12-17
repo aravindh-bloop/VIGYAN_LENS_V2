@@ -6,6 +6,7 @@ import type { ArScene, Kit, SceneInput } from '../../../ar/kit/scene';
 import { NEON, glowDot, neon } from '../../../ar/kit/theme';
 import { Particles } from '../../../ar/kit/particles';
 import { LivePlot } from '../../../ar/kit/plot';
+import { makeRing } from '../../../ar/kit/measure';
 
 const lubdub = (p: number) => Math.exp(-(((p - 0.1) / 0.06) ** 2)) + 0.6 * Math.exp(-(((p - 0.34) / 0.07) ** 2));
 
@@ -23,7 +24,7 @@ export class PulseScene implements ArScene {
   private kit!: Kit; private heart = new THREE.Group();
   private red = new Particles(120, NEON.coral, 0.05); private blue = new Particles(120, NEON.blue, 0.05);
   private wave!: LivePlot; private trials!: LivePlot;
-  private phase = 0; private bpm = 72; private lastBeat = -1; private shown = '';
+  private ring = makeRing(1, NEON.coral); private ripple = 1; private phase = 0; private bpm = 72; private lastBeat = -1; private shown = '';
 
   mount(kit: Kit) {
     this.kit = kit;
@@ -35,6 +36,7 @@ export class PulseScene implements ArScene {
     this.heart.add(solid, wire, glowDot(NEON.coral, 4.2));
     this.heart.position.y = 0.5;
     kit.scene.add(this.heart);
+    this.ring.material = new THREE.LineBasicMaterial({ color: NEON.coral, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); kit.scene.add(this.ring);
     for (const p of [this.red, this.blue]) { p.drag = 0.9; p.mesh.position.copy(this.heart.position); kit.scene.add(p.mesh); }
     const w = Math.min(kit.view.w - 0.4, 6);
     this.wave = new LivePlot({ w, h: 1.5, xLabel: 'time', yLabel: 'pulse', xMin: 0, xMax: 300, yMin: -1, yMax: 1, px: 256 });
@@ -60,10 +62,13 @@ export class PulseScene implements ArScene {
       const b = this.phase < 0.2 ? 1 : 0;
       if (b && this.lastBeat !== 1) { for (let k = 0; k < 10; k++) { const a = 0.4 + Math.random() * 1.2; this.red.spawn(0.3, 0.4, 0, Math.cos(a) * 2.4, Math.sin(a) * 2.4, (Math.random() - 0.5), 2.2, 1); } }
       if (b && this.lastBeat !== 1) { for (let k = 0; k < 8; k++) this.blue.spawn(-2.4 - Math.random() * 0.6, -0.8 + Math.random() * 1.6, 0, 1.6, 0.1 * (Math.random() - 0.5), 0, 2.0, 1); }
+      if (b && this.lastBeat !== 1) this.ripple = 0; // hero moment: a ripple leaves the heart with every beat
       this.lastBeat = b;
       moving = beating;
     }
     const a = this.red.step(dt), c = this.blue.step(dt);
+    if (this.ripple < 1) { this.ripple = Math.min(1, this.ripple + dt / 0.7); this.ring.position.copy(this.heart.position); this.ring.scale.setScalar((1.3 + 2.4 * this.ripple) * this.heart.scale.x); (this.ring.material as THREE.LineBasicMaterial).opacity = 0.7 * (1 - this.ripple); }
+    else if (this.ring.visible && (this.ring.material as THREE.LineBasicMaterial).opacity !== 0) (this.ring.material as THREE.LineBasicMaterial).opacity = 0;
     if (this.wave.mesh.visible && m.trace?.length) {
       const t = m.trace, mx = Math.max(1e-6, ...t.map(Math.abs));
       this.wave.setSeries('w', { points: t.map((v, k) => ({ x: k, y: v / mx })), color: NEON.coral });
@@ -81,7 +86,7 @@ export class PulseScene implements ArScene {
       if (m.status === 'calibrating') L.set('hint', m.hint?.en ?? '', { x: 0, y: -2.5, z: 0 }, 'amber'); else L.hide('hint');
       if (i.phase === 'heart' && i.prediction !== undefined && last) L.set('g', `you guessed ${i.prediction} · measured ${last.toFixed(0)}`, { x: 0, y: -1.2, z: 0 }, 'lime'); else L.hide('g');
     }
-    return moving || a || c || m.status === 'running' || m.status === 'calibrating';
+    return moving || a || c || this.ripple < 1 || m.status === 'running' || m.status === 'calibrating';
   }
   resize() { this.shown = ''; }
   dispose() { this.wave.dispose(); this.trials.dispose(); }

@@ -19,7 +19,6 @@ import { tap, success } from '../lib/haptics';
 import { Icon } from '../components/Icon';
 import { PerfHud, toggleHud } from './PerfHud';
 import { Boundary } from './Boundary';
-import './probe';
 import { askTutor } from './planner';
 import { nextInReel, play, seedRandom } from './autoplay';
 import { CameraPreview } from './CameraPreview';

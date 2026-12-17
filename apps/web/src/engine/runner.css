@@ -3,7 +3,7 @@
 .lab-run .topbar-title { color: #e6edf7; font-size: 17px; }
 .lab-run .icon-btn { background: #101a2e; color: #e6edf7; border-color: #22d3ee; box-shadow: 0 3px 0 #0c6b7a; }
 .lab-run .net.off { font-size: 12px; font-weight: 700; color: #fbbf24; }
-.stage-wrap { position: relative; flex: 0 0 38%; min-height: 200px; }
+.stage-wrap { position: relative; flex: 0 0 42%; min-height: 200px; }
 .ar-stage.dark { position: absolute; inset: 0; touch-action: none; }
 .ar-canvas { width: 100%; height: 100%; display: block; }
 .ar-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }

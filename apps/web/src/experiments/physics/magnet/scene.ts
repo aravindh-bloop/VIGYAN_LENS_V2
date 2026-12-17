@@ -18,7 +18,7 @@ export class MagnetScene implements ArScene {
   private halo = glowDot(NEON.cyan, 1);
   private plot!: LivePlot;
   private from = new THREE.Vector3(); private to = new THREE.Vector3();
-  private spin = 0; private shown = '';
+  private spin = 0; private shown = ''; private lines: THREE.Line[] = []; private draw = 0;
   private shownRing = 0;
 
   mount(kit: Kit) {
@@ -31,7 +31,7 @@ export class MagnetScene implements ArScene {
       const pts: number[] = [];
       for (let i = 0; i <= 48; i++) { const th = 0.12 + ((Math.PI - 0.24) * i) / 48, r = L * Math.sin(th) ** 2; pts.push(r * Math.cos(th), flip * r * Math.sin(th), 0); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-      this.field.add(new THREE.Line(g, lineMat(NEON.cyan, 0.7)));
+      const ln = new THREE.Line(g, lineMat(NEON.cyan, 0.7)); this.lines.push(ln); this.field.add(ln);
     }
     this.field.add(glowDot(NEON.coral, 0.9).translateX(0.7), glowDot(NEON.blue, 0.9).translateX(-0.7));
     kit.scene.add(this.field);
@@ -43,7 +43,7 @@ export class MagnetScene implements ArScene {
   }
 
   private show(p: string) {
-    this.shown = p;
+    this.shown = p; this.draw = 0; // hero moment: the field lines draw themselves in
     this.field.visible = p === 'field' || p === 'result';
     this.hunt.visible = p === 'hunt' || p === 'calibrate';
     this.plot.mesh.visible = p === 'graph';
@@ -55,7 +55,7 @@ export class MagnetScene implements ArScene {
     if (i.phase !== this.shown) this.show(i.phase);
     const m = i.measure, L = this.kit.labels;
     let moving = false;
-    if (this.field.visible) { this.spin += dt * 0.5; this.field.rotation.y = Math.sin(this.spin) * 0.5; this.field.rotation.x = Math.sin(this.spin * 0.7) * 0.2; moving = true; }
+    if (this.field.visible) { this.draw = Math.min(1, this.draw + dt / 1.6); for (let k = 0; k < this.lines.length; k++) this.lines[k]!.geometry.setDrawRange(0, Math.ceil(49 * Math.min(1, Math.max(0, this.draw * 1.6 - k * 0.075)))); this.spin += dt * 0.5; this.field.rotation.y = Math.sin(this.spin) * 0.5; this.field.rotation.x = Math.sin(this.spin * 0.7) * 0.2; moving = true; }
     if (i.phase === 'calibrate' || i.phase === 'hunt') {
       const s = m.live.strength ?? 0;
       const target = Math.min(2.4, 0.25 + Math.log1p(s) * 0.5);

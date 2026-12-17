@@ -113,7 +113,10 @@ export class Stage {
   private halt() { cancelAnimationFrame(this.raf); if (this.running) Stage.looping--; this.running = false; }
 
   /** New numbers or a new phase: draw again. */
-  setInput(input: Partial<SceneInput>) { this.input = { ...this.input, ...input }; this.invalidate(); }
+  setInput(input: Partial<SceneInput>) {
+    if (input.phase !== undefined && input.phase !== this.input.phase) this.renderer.domElement.animate?.([{ opacity: 0.15 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }); // soft fade between scenes
+    this.input = { ...this.input, ...input }; this.invalidate();
+  }
   invalidate() {
     this.dirty = true;
     if (!this.running && !document.hidden) { this.running = true; Stage.looping++; this.last = performance.now() - 1000 / FPS_CAP; this.raf = requestAnimationFrame((t) => this.frame(t)); }

@@ -80,6 +80,7 @@ export class PendulumScene implements ArScene {
     const s = swingAt(this.t, A, T, Lm);
     const R = this.L, th = s.theta * 1.6; // the drawn swing is exaggerated a little so it reads on a small screen
     this.setBob(this.real, th, R);
+    this.real.glow.scale.setScalar(1.0 + 1.3 * s.pe ** 4); // the bob blooms at the top of each swing, where all its energy is stored
     this.trail.push(R * Math.sin(th), -R * Math.cos(th), 0); // local to the pivot group, like the bob
     this.ke.scale.y = Math.max(0.02, s.ke * 1.8); this.ke.position.y = this.kit.view.h * 0.4 - R * 0.45 - 0.9 + this.ke.scale.y / 2;
     this.pe.scale.y = Math.max(0.02, s.pe * 1.8); this.pe.position.y = this.ke.position.y - this.ke.scale.y / 2 + this.pe.scale.y / 2;
