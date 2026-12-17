@@ -42,6 +42,7 @@ export class SensorService {
   private onChange = new Set<() => void>();
 
   constructor() {
+    if (typeof document === 'undefined') return;
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.stopAll(); });
     window.addEventListener('pagehide', () => this.stopAll());
   }

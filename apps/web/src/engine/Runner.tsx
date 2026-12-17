@@ -161,9 +161,9 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
             {m.status === 'running' || m.status === 'calibrating' ? <button className="btn big" onClick={() => measurer.current!.stop()}><Icon name="close" /> {u('stop', lang)}</button>
               : <button className="btn primary big" onClick={() => void begin()}><Icon name="play" /> {finishedTrials ? u('again', lang) : u('start', lang)}</button>}
           </div>
+          {(m.status === 'running') && module.actions?.map((a) => <button key={a.id} className="btn wide" onClick={() => { tap(); measurer.current!.poke?.(a.id); }}>{t(a.label, lang)}</button>)}
           {m.hint && <p className={m.status === 'failed' ? 'warn' : 'muted'}>{t(m.hint, lang)}</p>}
           {finishedTrials > 0 && <small className="muted">{finishedTrials} {u('trials', lang)}</small>}
-          {module.params && phase.id === 'explore' && null}
         </div>
       );
       case 'compare': return (

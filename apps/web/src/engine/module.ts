@@ -16,6 +16,8 @@ export type MeasureState = {
   trials: Record<string, number>[];
   /** the live signal for the graph, newest last */
   trace?: number[];
+  /** named (x, y) series for the scene's graph: e.g. field strength against distance */
+  series?: Record<string, { x: number; y: number }[]>;
 };
 
 export type Measurer = {
@@ -38,6 +40,8 @@ export type ExperimentModule = {
   createScene(): ArScene;
   /** trials needed before the student may move on from the measuring phases (default 1) */
   minTrials?: number;
+  /** buttons shown while measuring; a tap calls measurer.poke(id) (e.g. "+1 cm") */
+  actions?: { id: string; label: { en: string; ta: string } }[];
   /** inputs the student sets in the setup phase (a distance, a length): shown as steppers by the runner */
   params?: { key: string; label: { en: string; ta: string }; unit: string; min: number; max: number; step: number; start: number }[];
   /** the sentence on the lab record: results in words */

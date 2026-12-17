@@ -8,12 +8,7 @@ export type Listing = { id: string; subject: SubjectId; title: L10n; sensor: Sen
 
 /** The list shown in the library: no JSON is loaded for it. */
 export const LISTINGS: Listing[] = [
-  { id: 'pendulum', subject: 'physics', sensor: 'motion', tags: ['pendulum', 'oscillation', 'period', 'swing', 'time', 'length'], title: { en: 'Pendulum: length and period', ta: 'ஊசல்: நீளமும் அலைவு நேரமும்' }, blurb: { en: 'Swing the phone, plot length against period', ta: 'போனை ஆட்டி நீளம்–அலைவு நேர வரைபடம்' } },
   { id: 'magnet', subject: 'physics', sensor: 'magnet', tags: ['magnet', 'magnetic', 'field', 'poles', 'compass', 'magnetism'], title: { en: 'Magnet Hunt', ta: 'காந்த வேட்டை' }, blurb: { en: 'Find a hidden magnet with the compass sensor', ta: 'திசைகாட்டி சென்சாரால் மறைந்த காந்தத்தைக் கண்டுபிடி' } },
-  { id: 'ph', subject: 'chemistry', sensor: 'camera', tags: ['acid', 'base', 'ph', 'indicator', 'neutral', 'alkali', 'litmus'], title: { en: 'pH Indicator Lab', ta: 'pH காட்டி ஆய்வு' }, blurb: { en: 'Read acid or base from a cabbage-juice colour', ta: 'முட்டைக்கோஸ் சாற்று நிறத்தால் அமிலம்/காரம்' } },
-  { id: 'pulse', subject: 'biology', sensor: 'camera', tags: ['pulse', 'heart', 'heartbeat', 'circulation', 'blood', 'bpm'], title: { en: 'Pulse Lab', ta: 'நாடித்துடிப்பு ஆய்வு' }, blurb: { en: 'Measure your heartbeat with the camera and torch', ta: 'கேமரா, டார்ச்சால் இதயத் துடிப்பை அளவிடு' } },
-  { id: 'clinometer', subject: 'maths', sensor: 'motion', tags: ['angle', 'height', 'tangent', 'trigonometry', 'elevation', 'triangle'], title: { en: 'Clinometer: height by angles', ta: 'கோணமானி: கோணத்தால் உயரம்' }, blurb: { en: 'Find the height of a tree or wall with tan', ta: 'tan மூலம் மரம்/சுவரின் உயரம் காண்' } },
-  { id: 'dice', subject: 'maths', sensor: 'motion', tags: ['dice', 'probability', 'chance', 'random', 'outcome', 'statistics'], title: { en: 'Dice Probability Lab', ta: 'பகடை நிகழ்தகவு ஆய்வு' }, blurb: { en: 'Shake to roll, watch 1/6 appear', ta: 'குலுக்கி உருட்டு, 1/6 தெரிவதைப் பார்' } },
 ];
 
 const specs = import.meta.glob('../experiments/*/*/spec.json', { import: 'default' }) as Record<string, () => Promise<ExperimentSpec>>;
