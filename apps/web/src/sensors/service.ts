@@ -177,12 +177,14 @@ export class SensorService {
     const g = canvas.getContext('2d', { willReadFrequently: true })!;
     let stopped = false, last = 0;
     const minGap = 1000 / this.camOpts.fps - 3;
-    const tick = (now: number, meta?: { mediaTime?: number }) => {
+    const tick = (now: number, meta?: { captureTime?: number; expectedDisplayTime?: number }) => {
       if (stopped) return;
-      if (now - last >= minGap) {
-        last = now;
+      // the frame's own time from requestVideoFrameCallback (when the camera captured it), not the time we got round to it
+      const at = meta?.captureTime ?? meta?.expectedDisplayTime ?? now;
+      if (at - last >= minGap) {
+        last = at;
         g.drawImage(video, 0, 0, CAM_W, CAM_H);
-        this.emit('camera', { t: now, w: CAM_W, h: CAM_H, data: g.getImageData(0, 0, CAM_W, CAM_H).data });
+        this.emit('camera', { t: at, w: CAM_W, h: CAM_H, data: g.getImageData(0, 0, CAM_W, CAM_H).data });
       }
       schedule();
     };
