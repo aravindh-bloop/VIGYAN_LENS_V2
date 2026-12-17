@@ -94,9 +94,12 @@ export class Vessel {
 export class Bench {
   vessels = new Map<string, Vessel>();
   spilledMl = 0; spilledSolidG = 0;
+  /** liquid that has reacted away (the vinegar used up on the baking soda): counted, so the total is still exact */
+  consumedMl = 0;
   add(v: Vessel) { this.vessels.set(v.id, v); return v; }
-  totalMl() { let s = this.spilledMl; for (const v of this.vessels.values()) s += v.ml; return s; }
+  totalMl() { let s = this.spilledMl + this.consumedMl; for (const v of this.vessels.values()) s += v.ml; return s; }
   totalSolidG() { let s = this.spilledSolidG; for (const v of this.vessels.values()) s += v.contents.solidG; return s; }
+  consume(from: Vessel, ml: number): number { const take = Math.max(0, Math.min(ml, from.ml)); if (take <= 0) return 0; from.contents = { ...from.contents, ml: from.ml - take }; this.consumedMl += take; return take; }
   /** Move up to `ml` from `from` to `to` (null: onto the bench). Returns what moved. Solid goes with the liquid unless the
    *  source is a filter, which keeps it. */
   transfer(from: Vessel, to: Vessel | null, ml: number): number {
@@ -118,7 +121,7 @@ export class Bench {
     return VesselShape.flowMlPerS(over);
   }
   /** The funnel drips at a rate that falls as it empties (the paper is slow). */
-  dripRate(v: Vessel) { return v.filter && v.ml > 0 ? Math.min(6, 1.2 + v.ml * 0.08) : 0; }
+  dripRate(v: Vessel) { return v.filter && v.ml > 0 ? Math.min(12, 3 + v.ml * 0.15) : 0; }
 }
 
 /** Does a stream falling at (x, z) land in a vessel whose mouth is centred at (cx, cz)? */

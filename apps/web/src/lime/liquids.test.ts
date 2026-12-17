@@ -64,6 +64,10 @@ describe('volume and solid are conserved', () => {
     expect(flask.ml).toBeCloseTo(60, 6); expect(flask.contents.props.cloud).toBe(0); expect(flask.contents.props.lime).toBeGreaterThan(0.9); expect(flask.contents.solidG).toBe(0);
     expect(f.contents.solidG).toBeCloseTo(0.9, 9); expect(b.totalMl()).toBeCloseTo(total, 9); expect(b.totalSolidG()).toBeCloseTo(solid, 9);
   });
+  it('liquid that reacts away is counted, so the total is exact', () => {
+    const b = new Bench(), g = b.add(new Vessel('g', 'flask', cyl())); g.fill(40, { acid: 1 }); const t0 = b.totalMl();
+    expect(b.consume(g, 15)).toBe(15); expect(g.ml).toBe(25); expect(b.totalMl()).toBeCloseTo(t0, 9); expect(b.consume(g, 99)).toBe(25);
+  });
   it('mixing is volume-weighted', () => {
     const m = mix({ ml: 100, solidG: 0, props: { cloud: 1, lime: 0, acid: 0 } }, { ml: 300, solidG: 2, props: clearWater() });
     expect(m.ml).toBe(400); expect(m.props.cloud).toBeCloseTo(0.25, 9); expect(m.solidG).toBe(2);
