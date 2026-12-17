@@ -1,0 +1,267 @@
+{
+ "id": "ph",
+ "subject": "chemistry",
+ "level": 7,
+ "title": {
+  "en": "pH Indicator Lab",
+  "ta": "pH காட்டி ஆய்வு"
+ },
+ "tags": [
+  "acid",
+  "base",
+  "ph",
+  "indicator",
+  "neutral",
+  "alkali",
+  "litmus"
+ ],
+ "measure": "ph",
+ "scene": "ph",
+ "offline": true,
+ "formula": "pH < 7 acid · pH = 7 neutral · pH > 7 base",
+ "gates": [
+  {
+   "metric": "sat",
+   "min": 0.18,
+   "message": {
+    "en": "The colour is too pale to read. Use more indicator, or a deeper glass.",
+    "ta": "நிறம் படிக்க முடியாத அளவு மங்கல். அதிக காட்டி அல்லது ஆழமான குவளை பயன்படுத்துங்கள்."
+   }
+  },
+  {
+   "metric": "val",
+   "min": 0.2,
+   "max": 0.98,
+   "message": {
+    "en": "Too dark or too bright. Move to an even, bright light and avoid glare.",
+    "ta": "மிக இருட்டு அல்லது மிக பிரகாசம். சீரான வெளிச்சத்துக்கு வாருங்கள், ஒளிப்பிரதிபலிப்பைத் தவிருங்கள்."
+   }
+  },
+  {
+   "metric": "spread",
+   "max": 10,
+   "message": {
+    "en": "The colour moved too much. Hold the phone steadier and try again.",
+    "ta": "நிறம் அதிகம் மாறியது. போனை நிலையாகப் பிடித்து மீண்டும் முயலுங்கள்."
+   }
+  }
+ ],
+ "phases": [
+  {
+   "id": "learn",
+   "sensor": "none",
+   "ar": "beaker",
+   "goal": {
+    "en": "Acids, bases and indicators",
+    "ta": "அமிலம், காரம், காட்டிகள்"
+   },
+   "script": {
+    "en": "An indicator changes colour with acids and bases. Red-cabbage juice goes red in acid, purple in neutral water, and blue-green in a base. Your camera will read that colour.",
+    "ta": "காட்டி அமிலம், காரத்துடன் நிறம் மாறும். முட்டைக்கோஸ் சாறு அமிலத்தில் சிவப்பு, நடுநிலை நீரில் ஊதா, காரத்தில் நீலப்பச்சை. உங்கள் கேமரா அந்த நிறத்தைப் படிக்கும்."
+   }
+  },
+  {
+   "id": "predict",
+   "sensor": "none",
+   "ar": "beaker",
+   "goal": {
+    "en": "Guess before you test",
+    "ta": "சோதிக்கும் முன் ஊகியுங்கள்"
+   },
+   "script": {
+    "en": "Take lemon juice. Is it an acid, neutral, or a base?",
+    "ta": "எலுமிச்சை சாறை எடுங்கள். அது அமிலமா, நடுநிலையா, காரமா?"
+   },
+   "ask": {
+    "kind": "choice",
+    "prompt": {
+     "en": "Lemon juice is…",
+     "ta": "எலுமிச்சை சாறு…"
+    },
+    "right": 0,
+    "options": [
+     {
+      "en": "An acid",
+      "ta": "அமிலம்"
+     },
+     {
+      "en": "Neutral",
+      "ta": "நடுநிலை"
+     },
+     {
+      "en": "A base",
+      "ta": "காரம்"
+     }
+    ]
+   }
+  },
+  {
+   "id": "setup",
+   "sensor": "camera",
+   "ar": "beaker",
+   "goal": {
+    "en": "Set up: cabbage juice and a white sheet",
+    "ta": "தயாரிப்பு: முட்டைக்கோஸ் சாறும் வெள்ளைத் தாளும்"
+   },
+   "script": {
+    "en": "Boil chopped red cabbage in water and let it cool: that is your indicator. Put a little in a clear glass, then add lemon juice to one glass, plain water to another, and baking soda to a third. Use a white paper behind the glass, in the same light.",
+    "ta": "நறுக்கிய சிவப்பு முட்டைக்கோஸை நீரில் கொதிக்க வைத்து ஆறவிடுங்கள்: அதுவே காட்டி. தெளிந்த கண்ணாடிக் குவளைகளில் சிறிது ஊற்றி, ஒன்றில் எலுமிச்சை சாறு, ஒன்றில் சாதா நீர், ஒன்றில் சமையல் சோடா சேருங்கள். குவளைக்குப் பின்னால் வெள்ளைத் தாள், ஒரே வெளிச்சம்."
+   }
+  },
+  {
+   "id": "measure",
+   "sensor": "camera",
+   "ar": "read",
+   "goal": {
+    "en": "Read the colour",
+    "ta": "நிறத்தைப் படி"
+   },
+   "script": {
+    "en": "Press Start. First point the middle square at the white paper and tap White. Then point it at the liquid and tap Lock colour. Do at least two liquids.",
+    "ta": "தொடங்கு அழுத்துங்கள். முதலில் நடுச் சதுரத்தை வெள்ளைத் தாளில் காட்டி 'வெள்ளை' தட்டுங்கள். பிறகு திரவத்தில் காட்டி 'நிறத்தைப் பூட்டு' தட்டுங்கள். குறைந்தது இரண்டு திரவங்கள் செய்யுங்கள்."
+   }
+  },
+  {
+   "id": "compare",
+   "sensor": "none",
+   "ar": "result",
+   "goal": {
+    "en": "Your guess against the colour",
+    "ta": "உங்கள் ஊகமும் நிறமும்"
+   },
+   "script": {
+    "en": "The beaker now shows the liquid's colour, and the marker shows where it sits on the pH scale. Below 7 is acid, above 7 is base. The reading is about plus or minus one.",
+    "ta": "குவளை இப்போது திரவத்தின் நிறத்தைக் காட்டுகிறது; குறியீடு pH அளவில் அதன் இடத்தைக் காட்டுகிறது. 7-க்குக் கீழ் அமிலம், மேல் காரம். அளவீடு ஏறத்தாழ கூட்டல் கழித்தல் ஒன்று."
+   }
+  },
+  {
+   "id": "analyse",
+   "sensor": "none",
+   "ar": "result",
+   "goal": {
+    "en": "Compare your liquids",
+    "ta": "உங்கள் திரவங்களை ஒப்பிடு"
+   },
+   "script": {
+    "en": "Here are all your liquids from most acidic to most basic.",
+    "ta": "உங்கள் எல்லாத் திரவங்களும் அதிக அமிலம் முதல் அதிக காரம் வரை இங்கே."
+   }
+  },
+  {
+   "id": "explore",
+   "sensor": "camera",
+   "ar": "read",
+   "goal": {
+    "en": "Try more liquids",
+    "ta": "மேலும் திரவங்களைச் சோதி"
+   },
+   "script": {
+    "en": "Try soap water, tea, or a pinch of salt. Does the colour surprise you?",
+    "ta": "சோப்பு நீர், தேநீர், சிறிது உப்பு முயலுங்கள். நிறம் உங்களை வியக்க வைக்கிறதா?"
+   }
+  },
+  {
+   "id": "explain",
+   "sensor": "none",
+   "ar": "result",
+   "goal": {
+    "en": "Why does the colour change?",
+    "ta": "நிறம் ஏன் மாறுகிறது?"
+   },
+   "script": {
+    "en": "Acids carry extra hydrogen ions, H plus. Bases carry hydroxide ions, O H minus. The cabbage dye is a molecule that changes shape, and so colour, as these ions crowd around it. The pH number tells how many.",
+    "ta": "அமிலங்களில் கூடுதல் ஹைட்ரஜன் அயனிகள் (H+) உள்ளன; காரங்களில் ஹைட்ராக்சைடு அயனிகள் (OH−). இந்த அயனிகள் சூழும்போது முட்டைக்கோஸ் சாயம் வடிவம் மாறி நிறமும் மாறுகிறது. pH எண் எத்தனை அயனிகள் என்பதைச் சொல்கிறது."
+   }
+  },
+  {
+   "id": "quiz",
+   "sensor": "none",
+   "ar": "beaker",
+   "goal": {
+    "en": "Quick quiz",
+    "ta": "சிறு வினாடி வினா"
+   },
+   "script": {
+    "en": "Three questions.",
+    "ta": "மூன்று கேள்விகள்."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "A liquid has pH 3. It is…",
+      "ta": "pH 3 உள்ள திரவம்…"
+     },
+     "options": [
+      {
+       "en": "an acid",
+       "ta": "அமிலம்"
+      },
+      {
+       "en": "neutral",
+       "ta": "நடுநிலை"
+      },
+      {
+       "en": "a base",
+       "ta": "காரம்"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "Below 7 is acidic.",
+      "ta": "7-க்குக் கீழ் அமிலம்."
+     }
+    },
+    {
+     "q": {
+      "en": "Red-cabbage juice turns blue-green in…",
+      "ta": "முட்டைக்கோஸ் சாறு நீலப்பச்சையாவது…"
+     },
+     "options": [
+      {
+       "en": "lemon juice",
+       "ta": "எலுமிச்சை சாறு"
+      },
+      {
+       "en": "baking-soda water",
+       "ta": "சமையல் சோடா நீர்"
+      },
+      {
+       "en": "a red cloth",
+       "ta": "சிவப்புத் துணி"
+      }
+     ],
+     "answer": 1,
+     "why": {
+      "en": "Baking soda is a base, and bases turn the dye blue to green.",
+      "ta": "சமையல் சோடா காரம்; காரங்கள் சாயத்தை நீலம் முதல் பச்சையாக்கும்."
+     }
+    },
+    {
+     "q": {
+      "en": "Why do we put white paper behind the glass?",
+      "ta": "குவளைக்குப் பின் வெள்ளைத் தாள் ஏன்?"
+     },
+     "options": [
+      {
+       "en": "It looks nice",
+       "ta": "அழகாக இருக்கும்"
+      },
+      {
+       "en": "The camera uses it to correct the room's light colour",
+       "ta": "அறை வெளிச்சத்தின் நிறத்தைத் திருத்த கேமரா பயன்படுத்தும்"
+      },
+      {
+       "en": "To keep the liquid cold",
+       "ta": "திரவத்தைக் குளிர்ச்சியாக்க"
+      }
+     ],
+     "answer": 1,
+     "why": {
+      "en": "Paper is known to be white, so any tint seen on it is the light's tint, and can be removed.",
+      "ta": "தாள் வெள்ளை என்பதால் அதில் தெரியும் சாயல் வெளிச்சத்தின் சாயல்; அதை நீக்கலாம்."
+     }
+    }
+   ]
+  }
+ ]
+}

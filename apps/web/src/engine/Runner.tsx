@@ -18,6 +18,7 @@ import { navigate } from '../lib/nav';
 import { tap, success } from '../lib/haptics';
 import { Icon } from '../components/Icon';
 import { PerfHud } from './PerfHud';
+import { CameraPreview } from './CameraPreview';
 
 const EMPTY: MeasureState = { status: 'idle', live: {}, trials: [] };
 const channelFor = (s: SensorKind): Channel[] => (s === 'motion' || s === 'magnet' || s === 'mic' || s === 'camera' ? [s] : []);
@@ -230,7 +231,7 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
         <span className={`net ${online ? 'on' : 'off'}`}>{online ? '' : u('offline', lang)}</span>
         <button className="icon-btn" onClick={toggleLang} aria-label="Language">{lang === 'en' ? 'த' : 'En'}</button>
       </header>
-      <div className="stage-wrap"><div ref={stageEl} className="ar-stage dark" /><PerfHud stage={stage} /></div>
+      <div className="stage-wrap"><div ref={stageEl} className="ar-stage dark" />{module.preview === 'camera' && <CameraPreview />}<PerfHud stage={stage} /></div>
       <ol className="dots">{PHASES.map((p, i) => <li key={p} className={i === phaseIdx ? 'now' : i < phaseIdx ? 'past' : ''} onClick={() => i <= phaseIdx && go(i)} />)}</ol>
       <section className="lab-body">
         <div className="tutor">

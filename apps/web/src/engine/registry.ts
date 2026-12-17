@@ -9,6 +9,7 @@ export type Listing = { id: string; subject: SubjectId; title: L10n; sensor: Sen
 /** The list shown in the library: no JSON is loaded for it. */
 export const LISTINGS: Listing[] = [
   { id: 'magnet', subject: 'physics', sensor: 'magnet', tags: ['magnet', 'magnetic', 'field', 'poles', 'compass', 'magnetism'], title: { en: 'Magnet Hunt', ta: 'காந்த வேட்டை' }, blurb: { en: 'Find a hidden magnet with the compass sensor', ta: 'திசைகாட்டி சென்சாரால் மறைந்த காந்தத்தைக் கண்டுபிடி' } },
+  { id: 'ph', subject: 'chemistry', sensor: 'camera', tags: ['acid', 'base', 'ph', 'indicator', 'neutral', 'alkali', 'litmus'], title: { en: 'pH Indicator Lab', ta: 'pH காட்டி ஆய்வு' }, blurb: { en: 'Read acid or base from a cabbage-juice colour', ta: 'முட்டைக்கோஸ் சாற்று நிறத்தால் அமிலம்/காரம்' } },
 ];
 
 const specs = import.meta.glob('../experiments/*/*/spec.json', { import: 'default' }) as Record<string, () => Promise<ExperimentSpec>>;

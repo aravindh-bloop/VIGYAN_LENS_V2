@@ -40,6 +40,8 @@ export type ExperimentModule = {
   createScene(): ArScene;
   /** trials needed before the student may move on from the measuring phases (default 1) */
   minTrials?: number;
+  /** show the live camera picture (with a square on the patch being read) while measuring */
+  preview?: 'camera';
   /** buttons shown while measuring; a tap calls measurer.poke(id) (e.g. "+1 cm") */
   actions?: { id: string; label: { en: string; ta: string } }[];
   /** inputs the student sets in the setup phase (a distance, a length): shown as steppers by the runner */
