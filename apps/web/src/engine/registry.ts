@@ -9,6 +9,7 @@ export type Listing = { id: string; subject: SubjectId; title: L10n; sensor: Sen
 
 /** The list shown in the library: no JSON is loaded for it. */
 export const LISTINGS: Listing[] = [
+  { id: 'reactions', subject: 'chemistry', sensor: 'motion', title: { en: 'Reaction Builder', ta: 'வினைக் கட்டுநர்' }, blurb: { en: 'Watch atoms swap partners and count them', ta: 'அணுக்கள் துணை மாறுவதைப் பார்த்து எண்ணு' } },
   { id: 'breathing', subject: 'biology', sensor: 'motion', title: { en: 'Breathing Lab', ta: 'சுவாச ஆய்வு' }, blurb: { en: 'Count your breaths with the phone on your belly', ta: 'வயிற்றில் போன் வைத்து மூச்சை எண்ணு' } },
   { id: 'fizz', subject: 'chemistry', sensor: 'mic', title: { en: 'Fizz Rate Lab', ta: 'குமிழ் வேக ஆய்வு' }, blurb: { en: 'Listen to baking soda and vinegar fizz', ta: 'சோடா–வினிகர் குமிழ்களைக் கேள்' } },
   { id: 'speedtrap', subject: 'physics', sensor: 'camera', title: { en: 'Speed Trap', ta: 'வேக வலை' }, blurb: { en: 'Time a toy past two gates and get its speed', ta: 'இரு வாயில்களைக் கடக்கும் பொம்மையின் வேகம்' } },

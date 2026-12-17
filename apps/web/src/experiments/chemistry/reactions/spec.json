@@ -1,0 +1,241 @@
+{
+ "id": "reactions",
+ "subject": "chemistry",
+ "level": 7,
+ "title": {
+  "en": "Reaction Builder",
+  "ta": "வினைக் கட்டுநர்"
+ },
+ "tags": [
+  "reaction",
+  "atoms",
+  "molecules",
+  "equation",
+  "balanced",
+  "conservation",
+  "compound"
+ ],
+ "measure": "reactions",
+ "scene": "reactions",
+ "offline": true,
+ "formula": "atoms in = atoms out",
+ "gates": [],
+ "phases": [
+  {
+   "id": "learn",
+   "sensor": "none",
+   "ar": "molecules",
+   "goal": {
+    "en": "Atoms rearrange in a reaction",
+    "ta": "வினையில் அணுக்கள் மறுஅமைகின்றன"
+   },
+   "script": {
+    "en": "Everything is made of atoms. In a chemical reaction the atoms are not made or destroyed: they just join up in new ways, so the substances change. Here you can see it happen, atom by atom.",
+    "ta": "எல்லாமே அணுக்களால் ஆனது. வேதிவினையில் அணுக்கள் உருவாவதும் அழிவதும் இல்லை: புதிய முறையில் சேர்வதால் பொருட்கள் மாறுகின்றன. அணு அணுவாக அதை இங்கே பார்க்கலாம்."
+   }
+  },
+  {
+   "id": "predict",
+   "sensor": "none",
+   "ar": "molecules",
+   "goal": {
+    "en": "Guess what forms",
+    "ta": "என்ன உருவாகும் என ஊகியுங்கள்"
+   },
+   "script": {
+    "en": "When the acid HCl meets the base NaOH, what do you think is made?",
+    "ta": "HCl அமிலம் NaOH காரத்துடன் சேர்ந்தால் என்ன உருவாகும்?"
+   },
+   "ask": {
+    "kind": "choice",
+    "prompt": {
+     "en": "HCl + NaOH makes…",
+     "ta": "HCl + NaOH உருவாக்குவது…"
+    },
+    "right": 0,
+    "options": [
+     {
+      "en": "salt and water",
+      "ta": "உப்பும் நீரும்"
+     },
+     {
+      "en": "only a gas",
+      "ta": "ஒரு வாயு மட்டும்"
+     },
+     {
+      "en": "nothing new",
+      "ta": "புதிதாக எதுவும் இல்லை"
+     }
+    ]
+   }
+  },
+  {
+   "id": "setup",
+   "sensor": "none",
+   "ar": "molecules",
+   "goal": {
+    "en": "Set up: meet the molecules",
+    "ta": "தயாரிப்பு: மூலக்கூறுகளைச் சந்தியுங்கள்"
+   },
+   "script": {
+    "en": "The coloured balls are atoms: white for hydrogen, red for oxygen, purple for sodium, green for chlorine, grey for carbon. Tilt and turn your phone, or drag with a finger, to spin the molecules and look from all sides.",
+    "ta": "நிறப் பந்துகள் அணுக்கள்: வெள்ளை ஹைட்ரஜன், சிவப்பு ஆக்சிஜன், ஊதா சோடியம், பச்சை குளோரின், சாம்பல் கார்பன். போனை சாய்த்துத் திருப்புங்கள், அல்லது விரலால் இழுத்து மூலக்கூறுகளைச் சுழற்றி எல்லா பக்கங்களிலும் பாருங்கள்."
+   }
+  },
+  {
+   "id": "measure",
+   "sensor": "motion",
+   "ar": "molecules",
+   "goal": {
+    "en": "Tap React and count the atoms",
+    "ta": "வினை செய்து அணுக்களை எண்ணு"
+   },
+   "script": {
+    "en": "Press Start, then tap React and watch the atoms swap partners. The counter shows the atoms on each side: they match. Slide to pick the next reaction and try all three.",
+    "ta": "தொடங்கு அழுத்தி, வினை தட்டி அணுக்கள் துணை மாறுவதைப் பாருங்கள். கணக்கு இருபுறமும் அணுக்களைக் காட்டும்: அவை சமம். அடுத்த வினையைத் தேர்ந்தெடுத்து மூன்றையும் முயலுங்கள்."
+   }
+  },
+  {
+   "id": "compare",
+   "sensor": "none",
+   "ar": "molecules",
+   "goal": {
+    "en": "Your guess against the reaction",
+    "ta": "உங்கள் ஊகமும் வினையும்"
+   },
+   "script": {
+    "en": "Check what was made against what you guessed. The products have the same atoms as the reactants, rearranged.",
+    "ta": "உருவானதை உங்கள் ஊகத்துடன் ஒப்பிடுங்கள். விளைபொருட்களில் வினைபொருட்களின் அதே அணுக்கள், மறுஅமைந்து."
+   }
+  },
+  {
+   "id": "analyse",
+   "sensor": "none",
+   "ar": "molecules",
+   "goal": {
+    "en": "Conservation of atoms",
+    "ta": "அணுக்கள் மாறாமை"
+   },
+   "script": {
+    "en": "Look at the atom counts for each reaction you ran. Every one is the same before and after: matter is conserved.",
+    "ta": "நீங்கள் செய்த ஒவ்வொரு வினையின் அணு எண்ணிக்கையைப் பாருங்கள். எல்லாம் முன்னும் பின்னும் சமம்: பொருண்மை மாறாது."
+   }
+  },
+  {
+   "id": "explore",
+   "sensor": "motion",
+   "ar": "molecules",
+   "goal": {
+    "en": "Run them again",
+    "ta": "மீண்டும் செய்"
+   },
+   "script": {
+    "en": "Reset and run each reaction again, and spin the molecules. Which atoms stay together, and which change partners?",
+    "ta": "மீட்டமைத்து ஒவ்வொரு வினையையும் மீண்டும் செய்து, மூலக்கூறுகளைச் சுழற்றுங்கள். எந்த அணுக்கள் சேர்ந்தே இருக்கின்றன, எவை துணை மாறுகின்றன?"
+   }
+  },
+  {
+   "id": "explain",
+   "sensor": "none",
+   "ar": "molecules",
+   "goal": {
+    "en": "Why do we balance equations?",
+    "ta": "சமன்பாட்டை ஏன் சமப்படுத்துகிறோம்?"
+   },
+   "script": {
+    "en": "Atoms cannot appear from nowhere or vanish, so a correct equation has the same number of each kind of atom on both sides. That is why water is 2 H₂ + O₂ → 2 H₂O, with a 2 in front: it makes the counts match.",
+    "ta": "அணுக்கள் எங்கிருந்தும் தோன்றவோ மறையவோ முடியாது; எனவே சரியான சமன்பாட்டில் இருபுறமும் ஒவ்வொரு வகை அணுவின் எண்ணிக்கை சமம். அதனால்தான் நீருக்கு 2 H₂ + O₂ → 2 H₂O; முன்னால் 2 எண்ணிக்கையைச் சமப்படுத்துகிறது."
+   }
+  },
+  {
+   "id": "quiz",
+   "sensor": "none",
+   "ar": "molecules",
+   "goal": {
+    "en": "Quick quiz",
+    "ta": "சிறு வினாடி வினா"
+   },
+   "script": {
+    "en": "Three questions.",
+    "ta": "மூன்று கேள்விகள்."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "In a reaction, atoms are…",
+      "ta": "வினையில் அணுக்கள்…"
+     },
+     "options": [
+      {
+       "en": "rearranged, not destroyed",
+       "ta": "மறுஅமைகின்றன, அழிவதில்லை"
+      },
+      {
+       "en": "destroyed",
+       "ta": "அழிகின்றன"
+      },
+      {
+       "en": "made from nothing",
+       "ta": "வெறுமையிலிருந்து உருவாகின்றன"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "The same atoms end up in new partnerships.",
+      "ta": "அதே அணுக்கள் புதிய சேர்க்கைகளில் முடிகின்றன."
+     }
+    },
+    {
+     "q": {
+      "en": "2 H₂ + O₂ → 2 H₂O. How many H atoms on the left?",
+      "ta": "2 H₂ + O₂ → 2 H₂O. இடப்புறம் H அணுக்கள்?"
+     },
+     "options": [
+      {
+       "en": "4",
+       "ta": "4"
+      },
+      {
+       "en": "2",
+       "ta": "2"
+      },
+      {
+       "en": "6",
+       "ta": "6"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "Two molecules of H₂, two atoms each: 4.",
+      "ta": "இரு H₂ மூலக்கூறுகள், ஒவ்வொன்றிலும் இரண்டு: 4."
+     }
+    },
+    {
+     "q": {
+      "en": "HCl + NaOH makes…",
+      "ta": "HCl + NaOH உருவாக்குவது…"
+     },
+     "options": [
+      {
+       "en": "NaCl and H₂O",
+       "ta": "NaCl, H₂O"
+      },
+      {
+       "en": "NaH and ClOH",
+       "ta": "NaH, ClOH"
+      },
+      {
+       "en": "CO₂",
+       "ta": "CO₂"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "Salt and water: a neutralisation.",
+      "ta": "உப்பும் நீரும்: நடுநிலையாக்கல்."
+     }
+    }
+   ]
+  }
+ ]
+}
