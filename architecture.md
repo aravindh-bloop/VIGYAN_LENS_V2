@@ -116,3 +116,53 @@ the pendulum's own frequency, cleanly.
 three.js over the camera video and turns the drawing against the phone's roll (deviceorientation), because WebXR
 `immersive-ar` does not run in Android's WebView. A native ARCore plugin can implement `ArSurface` later; the agent's
 `show_ar` tool calls do not change.
+
+---
+
+# Round 2: the experiment engine
+
+*(Kept in this file rather than a second `ARCHITECTURE.md`: two files differing only in case break checkouts on Mac and Windows.)*
+
+## What exists (read before the change)
+
+- **One finished experiment, the pendulum**, hand-built as screens: `views/LabView.tsx` (steps `predict_direction → predict_period →
+  guide → setup → measuring → result → ghost → fit → explain → done`), `lib/journey.ts` (the chapter as ten stages), `lib/lab.ts`
+  (state in `localStorage`), `sensors/motion.ts` + `physics/period.ts` (measurement), `ar/overlay.ts` (camera + three.js
+  simulation, hand tracking), `lib/offline.ts` (built-in explanation and quiz, English and Tamil).
+- **Tutor**: `lib/agent.ts` → `/api/agent` (Groq, Gemini fallback, forced tool per step); a scripted text exists for the pendulum only.
+- **Planner**: `/api/lessons` (Gemini vision, hedged) and `/api/lessons/concept` (Groq/Gemini text) return a `LessonPlan`
+  (concept, facts, formula, `experiment: 'pendulum' | 'none'`), cached on the server by image hash and on the phone by plan id.
+- **Sensors**: `DeviceMotionEvent` only. No microphone, camera-as-sensor or magnetometer code.
+- **AR**: one three.js scene (`OverlayAr`) written for the pendulum; its own loop, no shared kit.
+- **Nothing is lazy per experiment**; the library lists chapters from `lib/catalog.ts` and only the pendulum is active.
+
+## The phase skeleton (extracted from the pendulum flow)
+
+The nine phases every experiment walks, keeping the pendulum's names and order:
+
+| # | phase | pendulum today | role |
+|---|---|---|---|
+| 1 | `learn` | concept card | the idea, the formula, one picture |
+| 2 | `predict` | `predict_direction`, `predict_period` | the student commits to a guess before measuring |
+| 3 | `setup` | `guide`, `setup` | how to hold, place, calibrate; sensor readiness check |
+| 4 | `measure` | `measuring`, `result` | the sensor runs, quality gates decide if the trial counts |
+| 5 | `compare` | `ghost` | prediction against measurement, shown in AR |
+| 6 | `analyse` | `fit` | several trials into a law or graph |
+| 7 | `explore` | chapter *Explore* | vary one thing and watch |
+| 8 | `explain` | `explain` | the tutor explains, from the student's own numbers |
+| 9 | `quiz` | quiz sheet | four questions; the lab record is produced from the answers |
+
+## What changes
+
+1. `src/engine/`: **spec** (types + a hand-written validator, no schema library), **registry** (lazy `import()` per experiment),
+   **runner** (one screen that walks the nine phases from a spec), **planner client** (chapter/page/concept → spec, else a
+   built-in experiment by concept tags).
+2. `src/experiments/<subject>/<id>/`: `spec.json` (pre-baked content, English + Tamil, so it opens offline with zero LLM
+   calls), `measure.ts` (pure maths, unit-tested with simulated signals), `scene.ts` (AR scene).
+3. `src/sensors/service.ts`: one lifecycle-managed service (motion, magnetometer, microphone, camera, torch) with rate caps,
+   capability detection, auto-stop on background / experiment end, and a Simulated Demo Mode.
+4. `src/ar/kit/`: shared procedural three.js kit (stage with 30 fps cap and render-on-demand, glow trail, arrow, graph,
+   beaker, particles, ruler/arc, labels). Scenes implement `mount / update / dispose`.
+5. The existing pendulum chapter, its tutor and its AR stay as they are. The engine's pendulum is added beside it and
+   reuses `physics/period.ts`.
+6. Server: one new route, `/api/plan-experiment`, returning spec-shaped JSON for a scanned chapter. Same two keys.
