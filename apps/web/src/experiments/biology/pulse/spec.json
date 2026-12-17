@@ -1,0 +1,265 @@
+{
+ "id": "pulse",
+ "subject": "biology",
+ "level": 7,
+ "title": {
+  "en": "Pulse Lab",
+  "ta": "நாடித்துடிப்பு ஆய்வு"
+ },
+ "tags": [
+  "pulse",
+  "heart",
+  "heartbeat",
+  "circulation",
+  "blood",
+  "bpm"
+ ],
+ "measure": "pulse",
+ "scene": "pulse",
+ "offline": true,
+ "formula": "Heart rate = 60 ÷ (seconds between beats)",
+ "gates": [
+  {
+   "metric": "finger",
+   "min": 1,
+   "message": {
+    "en": "No fingertip seen. Cover the camera and torch fully with your fingertip.",
+    "ta": "விரல் நுனி தெரியவில்லை. கேமரா, டார்ச்சை விரல் நுனியால் முழுமையாக மூடுங்கள்."
+   }
+  },
+  {
+   "metric": "beats",
+   "min": 8,
+   "message": {
+    "en": "Too few beats seen. Keep still for the full time.",
+    "ta": "மிகக் குறைவான துடிப்புகள். முழு நேரமும் அசையாமல் இருங்கள்."
+   }
+  },
+  {
+   "metric": "quality",
+   "min": 0.7,
+   "message": {
+    "en": "The signal was uneven. Rest your hand on the table, press lightly, and try again.",
+    "ta": "சமிக்ஞை சீராக இல்லை. கையை மேசையில் வைத்து, லேசாக அழுத்தி மீண்டும் முயலுங்கள்."
+   }
+  },
+  {
+   "metric": "bpm",
+   "min": 40,
+   "max": 200,
+   "message": {
+    "en": "That rate is not believable. Try again, more gently.",
+    "ta": "அந்த வேகம் நம்பத்தகுந்ததல்ல. மெதுவாக மீண்டும் முயலுங்கள்."
+   }
+  }
+ ],
+ "phases": [
+  {
+   "id": "learn",
+   "sensor": "none",
+   "ar": "heart",
+   "goal": {
+    "en": "Your heart is a pump",
+    "ta": "இதயம் ஒரு பம்ப்"
+   },
+   "script": {
+    "en": "Your heart squeezes about once every second to push blood around your body. Each squeeze is a heartbeat, and you can feel it as a pulse. Your phone camera can see it too.",
+    "ta": "உங்கள் இதயம் ஏறத்தாழ ஒவ்வொரு விநாடியும் சுருங்கி உடல் முழுவதும் இரத்தத்தை அனுப்புகிறது. ஒவ்வொரு சுருக்கமும் ஒரு இதயத் துடிப்பு; அதை நாடித்துடிப்பாக உணரலாம். உங்கள் போன் கேமராவும் அதைப் பார்க்கும்."
+   }
+  },
+  {
+   "id": "predict",
+   "sensor": "none",
+   "ar": "heart",
+   "goal": {
+    "en": "Guess before you measure",
+    "ta": "அளவிடும் முன் ஊகியுங்கள்"
+   },
+   "script": {
+    "en": "After one minute of jumping jacks, how fast will your heart beat?",
+    "ta": "ஒரு நிமிடம் குதித்த பின் உங்கள் இதயம் எவ்வளவு வேகமாகத் துடிக்கும்?"
+   },
+   "ask": {
+    "kind": "number",
+    "prompt": {
+     "en": "After exercise my pulse will be",
+     "ta": "உடற்பயிற்சிக்குப் பின் என் நாடி"
+    },
+    "unit": "bpm",
+    "min": 50,
+    "max": 200,
+    "step": 5,
+    "start": 110,
+    "truth": "bpm"
+   }
+  },
+  {
+   "id": "setup",
+   "sensor": "camera",
+   "ar": "heart",
+   "goal": {
+    "en": "Set up: finger over the camera and torch",
+    "ta": "தயாரிப்பு: கேமரா, டார்ச்சின் மேல் விரல்"
+   },
+   "script": {
+    "en": "Sit down and rest for a minute. Cover the back camera and the torch with the tip of your index finger, lightly: do not press hard. Keep your hand still on the table.",
+    "ta": "உட்கார்ந்து ஒரு நிமிடம் ஓய்வெடுங்கள். பின் கேமராவையும் டார்ச்சையும் ஆள்காட்டி விரல் நுனியால் லேசாக மூடுங்கள்: அழுத்த வேண்டாம். கையை மேசையில் அசையாமல் வைத்திருங்கள்."
+   }
+  },
+  {
+   "id": "measure",
+   "sensor": "camera",
+   "ar": "trace",
+   "goal": {
+    "en": "Measure your resting pulse",
+    "ta": "ஓய்வு நாடியை அளவிடு"
+   },
+   "script": {
+    "en": "Press Start and stay still for about fifteen seconds. Watch the wave: each peak is one heartbeat. Do this once at rest, and once after exercise.",
+    "ta": "தொடங்கு அழுத்தி பதினைந்து விநாடி அசையாமல் இருங்கள். அலையைப் பாருங்கள்: ஒவ்வொரு உச்சமும் ஒரு துடிப்பு. ஒரு முறை ஓய்வில், ஒரு முறை உடற்பயிற்சிக்குப் பின் செய்யுங்கள்."
+   }
+  },
+  {
+   "id": "compare",
+   "sensor": "none",
+   "ar": "heart",
+   "goal": {
+    "en": "Your guess against the heart",
+    "ta": "உங்கள் ஊகமும் இதயமும்"
+   },
+   "script": {
+    "en": "The heart on the screen beats at your measured rate. Compare it with what you guessed.",
+    "ta": "திரையில் உள்ள இதயம் நீங்கள் அளந்த வேகத்தில் துடிக்கிறது. உங்கள் ஊகத்துடன் ஒப்பிடுங்கள்."
+   }
+  },
+  {
+   "id": "analyse",
+   "sensor": "none",
+   "ar": "graph",
+   "goal": {
+    "en": "Rest against exercise",
+    "ta": "ஓய்வும் உடற்பயிற்சியும்"
+   },
+   "script": {
+    "en": "Here are your two readings side by side.",
+    "ta": "உங்கள் இரு அளவீடுகளும் அருகருகே."
+   }
+  },
+  {
+   "id": "explore",
+   "sensor": "camera",
+   "ar": "trace",
+   "goal": {
+    "en": "Try more",
+    "ta": "மேலும் முயல்"
+   },
+   "script": {
+    "en": "Try again after sitting calmly for two minutes, or after climbing stairs. How fast does your heart settle?",
+    "ta": "இரண்டு நிமிடம் அமைதியாக அமர்ந்த பின், அல்லது படி ஏறிய பின் மீண்டும் முயலுங்கள். இதயம் எவ்வளவு விரைவாக அமைதியாகிறது?"
+   }
+  },
+  {
+   "id": "explain",
+   "sensor": "none",
+   "ar": "heart",
+   "goal": {
+    "en": "Why does exercise speed it up?",
+    "ta": "உடற்பயிற்சி ஏன் வேகப்படுத்துகிறது?"
+   },
+   "script": {
+    "en": "Working muscles need more oxygen. The heart beats faster to deliver more blood, and your breathing speeds up too. At rest a child's heart beats about seventy to a hundred times a minute. Your camera sees the blood arriving as the skin turns very slightly redder with each beat.",
+    "ta": "உழைக்கும் தசைகளுக்கு அதிக ஆக்சிஜன் தேவை. அதிக இரத்தம் அனுப்ப இதயம் வேகமாகத் துடிக்கிறது; மூச்சும் வேகமாகிறது. ஓய்வில் குழந்தையின் இதயம் நிமிடத்துக்கு எழுபது முதல் நூறு முறை துடிக்கும். ஒவ்வொரு துடிப்பிலும் தோல் மிக லேசாகச் சிவப்பதன் மூலம் கேமரா இரத்தம் வருவதைப் பார்க்கிறது."
+   }
+  },
+  {
+   "id": "quiz",
+   "sensor": "none",
+   "ar": "heart",
+   "goal": {
+    "en": "Quick quiz",
+    "ta": "சிறு வினாடி வினா"
+   },
+   "script": {
+    "en": "Three questions.",
+    "ta": "மூன்று கேள்விகள்."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "What is one heartbeat?",
+      "ta": "ஒரு இதயத் துடிப்பு என்றால்?"
+     },
+     "options": [
+      {
+       "en": "One squeeze of the heart",
+       "ta": "இதயத்தின் ஒரு சுருக்கம்"
+      },
+      {
+       "en": "One breath",
+       "ta": "ஒரு மூச்சு"
+      },
+      {
+       "en": "One step",
+       "ta": "ஒரு அடி"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "The heart squeezes to push blood out: that is one beat.",
+      "ta": "இதயம் இரத்தத்தை வெளியே தள்ள சுருங்குவதே ஒரு துடிப்பு."
+     }
+    },
+    {
+     "q": {
+      "en": "Why does the heart beat faster during exercise?",
+      "ta": "உடற்பயிற்சியில் இதயம் ஏன் வேகமாகத் துடிக்கிறது?"
+     },
+     "options": [
+      {
+       "en": "Muscles need more oxygen",
+       "ta": "தசைகளுக்கு அதிக ஆக்சிஜன் தேவை"
+      },
+      {
+       "en": "It is bored",
+       "ta": "சலிப்பு"
+      },
+      {
+       "en": "The phone is warm",
+       "ta": "போன் சூடு"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "Faster beats carry more oxygen-rich blood to working muscles.",
+      "ta": "வேகமான துடிப்பு உழைக்கும் தசைகளுக்கு அதிக ஆக்சிஜன் இரத்தத்தைக் கொண்டுசெல்லும்."
+     }
+    },
+    {
+     "q": {
+      "en": "A pulse of 75 bpm means…",
+      "ta": "75 bpm நாடி என்பது…"
+     },
+     "options": [
+      {
+       "en": "75 beats every minute",
+       "ta": "நிமிடத்துக்கு 75 துடிப்பு"
+      },
+      {
+       "en": "75 beats every second",
+       "ta": "விநாடிக்கு 75 துடிப்பு"
+      },
+      {
+       "en": "75 breaths a minute",
+       "ta": "நிமிடத்துக்கு 75 மூச்சு"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "bpm stands for beats per minute.",
+      "ta": "bpm என்றால் நிமிடத்துக்கு துடிப்புகள்."
+     }
+    }
+   ]
+  }
+ ]
+}
