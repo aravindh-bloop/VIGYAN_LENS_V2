@@ -1,12 +1,13 @@
 // The app's screens and where each lives:
-//   /                      library (home)        /scan      scan a page        /settings
+//   /                      home (subjects and experiments)   /library  the 3D library        /scan      scan a page        /settings
 //   /chapter/<id>          a chapter             /chapter/<id>/explore         /world  Show & Learn
 //   /lab/<id>             an experiment from the engine (src/experiments)
 //   /x/<lessonId>          a lesson              /x/<id>/lab    the experiment  /x/<id>/record  the result
 // A photographed page, a PDF page or a typed idea all open as a lesson.
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { LessonEvent, LessonRecord } from '@vigyan/shared';
-import { LibraryView } from './library/LibraryView';
+import { HomeView } from './engine/HomeView';
+const LibraryView = lazy(() => import('./library/LibraryView').then((m) => ({ default: m.LibraryView })));
 import { createConceptLesson, createLesson, getLesson, planById } from './lib/api';
 import { CHAPTER_PLAN, chapterLessonId } from './lib/chapter';
 import type { CaptureResult } from './lib/capture';
@@ -27,7 +28,7 @@ const Runner = lazy(() => import('./engine/Runner').then((m) => ({ default: m.Ru
 const RecordView = lazy(() => import('./views/RecordView').then((m) => ({ default: m.RecordView })));
 
 type Route =
-  | { name: 'home' | 'scan' | 'settings' | 'world' | 'explore' }
+  | { name: 'home' | 'scan' | 'settings' | 'world' | 'explore' | 'library' }
   | { name: 'chapter' | 'lesson' | 'lab' | 'record' | 'xlab'; id: string };
 
 function routeFromAddress(): Route {
@@ -38,7 +39,7 @@ function routeFromAddress(): Route {
   if (lesson) return { name: (lesson[2] as 'lab' | 'record' | undefined) ?? 'lesson', id: decodeURIComponent(lesson[1]!) };
   const chapter = /^\/chapter\/([^/]+)(\/explore)?$/.exec(path);
   if (chapter) return chapter[2] ? { name: 'explore' } : { name: 'chapter', id: decodeURIComponent(chapter[1]!) };
-  if (path === '/scan' || path === '/settings' || path === '/world') return { name: path.slice(1) as 'scan' | 'settings' | 'world' };
+  if (path === '/scan' || path === '/settings' || path === '/world' || path === '/library') return { name: path.slice(1) as 'scan' | 'settings' | 'world' | 'library' };
   return { name: 'home' };
 }
 
@@ -109,7 +110,8 @@ export function App() {
       case 'chapter': return <ChapterView />;
       case 'explore': return <ExploreView />;
       case 'world': return <WorldView />;
-      default: return <LibraryView onScan={() => navigate('/scan')} onCapture={fromPicture} onConcept={fromWords} />;
+      case 'library': return <LibraryView onScan={() => navigate('/scan')} onCapture={fromPicture} onConcept={fromWords} />;
+      default: return <HomeView onScan={() => navigate('/scan')} onCapture={fromPicture} onConcept={fromWords} />;
     }
   };
   return <Suspense fallback={WAITING}>{screen()}</Suspense>;

@@ -33,3 +33,6 @@ describe('gates', () => {
   const spec = { gates: [{ metric: 'snr', min: 5, message: { en: 'x', ta: 'y' } }] };
   it('passes and fails', () => { expect(failedGate(spec, { snr: 9 })).toBeNull(); expect(failedGate(spec, { snr: 2 })?.metric).toBe('snr'); expect(failedGate(spec, {})?.metric).toBe('snr'); });
 });
+describe('listings agree with their specs', () => {
+  it('level matches and a time is given', () => { for (const l of LISTINGS) { const s = Object.values(specs).find((x) => x.id === l.id)!; expect(l.level, l.id).toBe(s.level); expect(l.minutes).toBeGreaterThan(3); expect(l.title.en, l.id).toBe(s.title.en); } });
+});

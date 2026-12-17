@@ -5,23 +5,23 @@ import { matchBuiltInId } from '@vigyan/shared';
 import type { ExperimentSpec, SubjectId, SensorKind, L10n } from './spec';
 import type { ExperimentModule } from './module';
 
-export type Listing = { id: string; subject: SubjectId; title: L10n; sensor: SensorKind; blurb: L10n };
+export type Listing = { id: string; subject: SubjectId; title: L10n; sensor: SensorKind; /** class the content is pitched at */ level: 6 | 7 | 8; /** about how long a first run takes */ minutes: number; blurb: L10n };
 
 /** The list shown in the library: no JSON is loaded for it. */
 export const LISTINGS: Listing[] = [
-  { id: 'anglesum', subject: 'maths', sensor: 'motion', title: { en: 'Triangle Angle Sum', ta: 'முக்கோணக் கோணக் கூட்டுத்தொகை' }, blurb: { en: 'Turn the phone round a triangle: 180° and 360°', ta: 'முக்கோணத்தைச் சுற்றி போனைத் திருப்பு: 180° மற்றும் 360°' } },
-  { id: 'leaf', subject: 'biology', sensor: 'camera', title: { en: 'Leaf Lab', ta: 'இலை ஆய்வு' }, blurb: { en: 'Measure a leaf and look inside it', ta: 'இலையை அளந்து உள்ளே பார்' } },
-  { id: 'reactions', subject: 'chemistry', sensor: 'motion', title: { en: 'Reaction Builder', ta: 'வினைக் கட்டுநர்' }, blurb: { en: 'Watch atoms swap partners and count them', ta: 'அணுக்கள் துணை மாறுவதைப் பார்த்து எண்ணு' } },
-  { id: 'breathing', subject: 'biology', sensor: 'motion', title: { en: 'Breathing Lab', ta: 'சுவாச ஆய்வு' }, blurb: { en: 'Count your breaths with the phone on your belly', ta: 'வயிற்றில் போன் வைத்து மூச்சை எண்ணு' } },
-  { id: 'fizz', subject: 'chemistry', sensor: 'mic', title: { en: 'Fizz Rate Lab', ta: 'குமிழ் வேக ஆய்வு' }, blurb: { en: 'Listen to baking soda and vinegar fizz', ta: 'சோடா–வினிகர் குமிழ்களைக் கேள்' } },
-  { id: 'speedtrap', subject: 'physics', sensor: 'camera', title: { en: 'Speed Trap', ta: 'வேக வலை' }, blurb: { en: 'Time a toy past two gates and get its speed', ta: 'இரு வாயில்களைக் கடக்கும் பொம்மையின் வேகம்' } },
-  { id: 'sound', subject: 'physics', sensor: 'mic', title: { en: 'Sound Lab', ta: 'ஒலி ஆய்வு' }, blurb: { en: 'Hum a note and see its frequency and wave', ta: 'ஸ்வரத்தை முனுமுனுத்து அதிர்வெண், அலையைப் பார்' } },
-  { id: 'pendulum', subject: 'physics', sensor: 'motion', title: { en: 'Pendulum: length and period', ta: 'ஊசல்: நீளமும் அலைவு நேரமும்' }, blurb: { en: 'Swing the phone, plot length against period', ta: 'போனை ஆட்டி நீளம்–அலைவு நேர வரைபடம்' } },
-  { id: 'magnet', subject: 'physics', sensor: 'magnet', title: { en: 'Magnet Hunt', ta: 'காந்த வேட்டை' }, blurb: { en: 'Find a hidden magnet with the compass sensor', ta: 'திசைகாட்டி சென்சாரால் மறைந்த காந்தத்தைக் கண்டுபிடி' } },
-  { id: 'ph', subject: 'chemistry', sensor: 'camera', title: { en: 'pH Indicator Lab', ta: 'pH காட்டி ஆய்வு' }, blurb: { en: 'Read acid or base from a cabbage-juice colour', ta: 'முட்டைக்கோஸ் சாற்று நிறத்தால் அமிலம்/காரம்' } },
-  { id: 'pulse', subject: 'biology', sensor: 'camera', title: { en: 'Pulse Lab', ta: 'நாடித்துடிப்பு ஆய்வு' }, blurb: { en: 'Measure your heartbeat with the camera and torch', ta: 'கேமரா, டார்ச்சால் இதயத் துடிப்பை அளவிடு' } },
-  { id: 'clinometer', subject: 'maths', sensor: 'motion', title: { en: 'Clinometer: height by angles', ta: 'கோணமானி: கோணத்தால் உயரம்' }, blurb: { en: 'Find the height of a tree or wall with tan', ta: 'tan மூலம் மரம்/சுவரின் உயரம் காண்' } },
-  { id: 'dice', subject: 'maths', sensor: 'motion', title: { en: 'Dice Probability Lab', ta: 'பகடை நிகழ்தகவு ஆய்வு' }, blurb: { en: 'Shake to roll, watch 1/6 appear', ta: 'குலுக்கி உருட்டு, 1/6 தெரிவதைப் பார்' } },
+  { id: 'anglesum', subject: 'maths', sensor: 'motion', level: 7, minutes: 10, title: { en: 'Triangle Angle Sum', ta: 'முக்கோணக் கோணக் கூட்டுத்தொகை' }, blurb: { en: 'Turn the phone round a triangle: 180° and 360°', ta: 'முக்கோணத்தைச் சுற்றி போனைத் திருப்பு: 180° மற்றும் 360°' } },
+  { id: 'leaf', subject: 'biology', sensor: 'camera', level: 7, minutes: 12, title: { en: 'Leaf Lab', ta: 'இலை ஆய்வு' }, blurb: { en: 'Measure a leaf and look inside it', ta: 'இலையை அளந்து உள்ளே பார்' } },
+  { id: 'reactions', subject: 'chemistry', sensor: 'motion', level: 7, minutes: 8, title: { en: 'Reaction Builder', ta: 'வினைக் கட்டுநர்' }, blurb: { en: 'Watch atoms swap partners and count them', ta: 'அணுக்கள் துணை மாறுவதைப் பார்த்து எண்ணு' } },
+  { id: 'breathing', subject: 'biology', sensor: 'motion', level: 7, minutes: 6, title: { en: 'Breathing Lab', ta: 'சுவாச ஆய்வு' }, blurb: { en: 'Count your breaths with the phone on your belly', ta: 'வயிற்றில் போன் வைத்து மூச்சை எண்ணு' } },
+  { id: 'fizz', subject: 'chemistry', sensor: 'mic', level: 7, minutes: 12, title: { en: 'Fizz Rate Lab', ta: 'குமிழ் வேக ஆய்வு' }, blurb: { en: 'Listen to baking soda and vinegar fizz', ta: 'சோடா–வினிகர் குமிழ்களைக் கேள்' } },
+  { id: 'speedtrap', subject: 'physics', sensor: 'camera', level: 7, minutes: 10, title: { en: 'Speed Trap', ta: 'வேக வலை' }, blurb: { en: 'Time a toy past two gates and get its speed', ta: 'இரு வாயில்களைக் கடக்கும் பொம்மையின் வேகம்' } },
+  { id: 'sound', subject: 'physics', sensor: 'mic', level: 7, minutes: 8, title: { en: 'Sound Lab', ta: 'ஒலி ஆய்வு' }, blurb: { en: 'Hum a note and see its frequency and wave', ta: 'ஸ்வரத்தை முனுமுனுத்து அதிர்வெண், அலையைப் பார்' } },
+  { id: 'pendulum', subject: 'physics', sensor: 'motion', level: 7, minutes: 12, title: { en: 'Pendulum: length and period', ta: 'ஊசல்: நீளமும் அலைவு நேரமும்' }, blurb: { en: 'Swing the phone, plot length against period', ta: 'போனை ஆட்டி நீளம்–அலைவு நேர வரைபடம்' } },
+  { id: 'magnet', subject: 'physics', sensor: 'magnet', level: 7, minutes: 10, title: { en: 'Magnet Hunt', ta: 'காந்த வேட்டை' }, blurb: { en: 'Find a hidden magnet with the compass sensor', ta: 'திசைகாட்டி சென்சாரால் மறைந்த காந்தத்தைக் கண்டுபிடி' } },
+  { id: 'ph', subject: 'chemistry', sensor: 'camera', level: 7, minutes: 15, title: { en: 'pH Indicator Lab', ta: 'pH காட்டி ஆய்வு' }, blurb: { en: 'Read acid or base from a cabbage-juice colour', ta: 'முட்டைக்கோஸ் சாற்று நிறத்தால் அமிலம்/காரம்' } },
+  { id: 'pulse', subject: 'biology', sensor: 'camera', level: 7, minutes: 8, title: { en: 'Pulse Lab', ta: 'நாடித்துடிப்பு ஆய்வு' }, blurb: { en: 'Measure your heartbeat with the camera and torch', ta: 'கேமரா, டார்ச்சால் இதயத் துடிப்பை அளவிடு' } },
+  { id: 'clinometer', subject: 'maths', sensor: 'motion', level: 7, minutes: 12, title: { en: 'Clinometer: height by angles', ta: 'கோணமானி: கோணத்தால் உயரம்' }, blurb: { en: 'Find the height of a tree or wall with tan', ta: 'tan மூலம் மரம்/சுவரின் உயரம் காண்' } },
+  { id: 'dice', subject: 'maths', sensor: 'motion', level: 7, minutes: 8, title: { en: 'Dice Probability Lab', ta: 'பகடை நிகழ்தகவு ஆய்வு' }, blurb: { en: 'Shake to roll, watch 1/6 appear', ta: 'குலுக்கி உருட்டு, 1/6 தெரிவதைப் பார்' } },
 ];
 
 const specs = import.meta.glob('../experiments/*/*/spec.json', { import: 'default' }) as Record<string, () => Promise<ExperimentSpec>>;

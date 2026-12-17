@@ -41,11 +41,12 @@ class SoundMeasurer extends BaseMeasurer {
   }
 }
 
-/** Demo: a person humming 220 Hz, then 330 Hz, with a breath of silence between; the spectrum is synthesised. */
+/** Demo: a person humming one steady note after a second and a half of quiet: 220 Hz the first time, 330 Hz the next (a fifth higher). */
+let runs = 0;
 function simulator(emit: (f: MicFrame) => void) {
-  const t0 = performance.now(), rate = 48000, binHz = rate / 2048, time = new Float32Array(2048);
+  const note = runs++ % 2 === 0 ? 220 : 330, t0 = performance.now(), rate = 48000, binHz = rate / 2048, time = new Float32Array(2048);
   const id = window.setInterval(() => {
-    const s = ((performance.now() - t0) / 1000) % 12, hz = s < 1.5 ? 0 : s < 5.5 ? 220 : s < 7 ? 0 : s < 11 ? 330 : 0;
+    const s = ((performance.now() - t0) / 1000) % 12, hz = s > 1.5 && s < 8 ? note : 0;
     const spectrum = hz ? toneSpectrum(hz * (1 + (Math.random() - 0.5) * 0.006), binHz, 1024) : new Float32Array(1024).fill(-95 + (Math.random() - 0.5) * 3);
     const db = hz ? -28 + (Math.random() - 0.5) * 2 : -72 + (Math.random() - 0.5);
     emit({ t: performance.now(), rms: 10 ** (db / 20), db, peakHz: hz ? hz * (1 + (Math.random() - 0.5) * 0.006) : null, peakDb: hz ? -35 : -95, spectrum, binHz, sampleRate: rate, time });

@@ -1,0 +1,25 @@
+.home { height: 100%; overflow-y: auto; padding: calc(10px + var(--safe-top)) 14px calc(30px + var(--safe-bottom)); background: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--c) 22%, #070b14) 0%, #070b14 60%); color: #e6edf7; transition: background 300ms; }
+.home-top { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.home-brand { flex: 1; font-weight: 700; letter-spacing: 0.08em; font-size: 18px; display: flex; align-items: center; gap: 8px; user-select: none; }
+.home-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.home-ic { width: 44px; height: 44px; border-radius: 14px; border: 1.5px solid #2a3b60; background: #101a2e; color: #e6edf7; font-weight: 700; display: grid; place-items: center; }
+.home-new { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px; border-radius: 18px; border: 1.5px dashed #2f4a7a; background: #0d1830; color: #e6edf7; margin-bottom: 14px; }
+.home-new span { flex: 1; display: flex; flex-direction: column; } .home-new small { color: #8da2c4; font-size: 13px; }
+.home-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.home-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px; border-radius: 18px; border: 1.5px solid #1f2d4a; background: #0d1626; color: #e6edf7; text-align: left; transition: transform 120ms, border-color 200ms, box-shadow 200ms; }
+.home-tile svg { color: var(--c); margin-bottom: 4px; } .home-tile b { font-size: 18px; } .home-tile small { color: #8da2c4; font-size: 12.5px; }
+.home-tile.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset, 0 0 18px color-mix(in srgb, var(--c) 35%, transparent); }
+.home-tile:active { transform: scale(0.97); }
+.home-cards { display: grid; gap: 10px; }
+.xcard { position: relative; animation: x-in 260ms ease both; }
+.xcard-main { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; border: 1.5px solid #1f2d4a; background: #0d1626; color: #e6edf7; text-align: left; }
+.xcard-main:active { transform: scale(0.985); }
+.xcard-ic { width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, #0d1626); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.xcard-t { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; } .xcard-t b { font-size: 16.5px; } .xcard-t small { color: #8da2c4; font-size: 13px; }
+.xcard-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.xcard-chips i { font-style: normal; font-size: 11.5px; padding: 2px 8px; border-radius: 99px; background: #14223b; color: #b6c6e0; display: inline-flex; align-items: center; gap: 4px; } .xcard-chips i.ok { color: #a3e635; background: #17270f; }
+.xcard-auto { position: absolute; right: 10px; top: 8px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid #fbbf24; background: #2a2208; color: #fbbf24; display: inline-flex; gap: 4px; align-items: center; }
+.home-more { margin-top: 18px; display: grid; gap: 8px; } .home-more h3 { margin: 0; color: #8da2c4; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
+.xlink { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid #1f2d4a; background: #0b1322; color: #e6edf7; text-align: left; font-weight: 600; } .xlink.hot { border-color: #fbbf24; color: #fbbf24; }
+@keyframes x-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .xcard { animation: none; } .home-tile { transition: none; } }

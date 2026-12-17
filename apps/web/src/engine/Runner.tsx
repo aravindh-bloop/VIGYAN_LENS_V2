@@ -19,6 +19,7 @@ import { tap, success } from '../lib/haptics';
 import { Icon } from '../components/Icon';
 import { PerfHud, toggleHud } from './PerfHud';
 import { askTutor } from './planner';
+import { nextInReel, play, seedRandom } from './autoplay';
 import { CameraPreview } from './CameraPreview';
 
 const EMPTY: MeasureState = { status: 'idle', live: {}, trials: [] };
@@ -68,6 +69,8 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
   const [right, setRight] = useState(prog.quiz?.right ?? 0);
   const online = useOnline();
   const [hudTick, setHudTick] = useState(0);
+  const [pulse, setPulse] = useState(false);
+  const seen = useRef(m.trials.length);
   const taps = useRef({ n: 0, at: 0 });
   const stageEl = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
@@ -91,6 +94,24 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
     const st = new Stage(stageEl.current!, module.createScene(spec), { measure: me.state, phase: spec.phases[phaseIdx]!.ar, prediction: prog.prediction, params: paramsRef.current, tilt: { pitch: 0, roll: 0, yaw: 0 } });
     stage.current = st;
     return () => { off(); clearTimeout(tick); me.stop(); st.dispose(); stage.current = null; sensors.release(); freeScreen(); stopSpeaking(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---- Guided Demo Mode (?auto=1): the experiment plays itself with simulated sensors, at real speed, from a seeded random source
+  const auto = useMemo(() => new URLSearchParams(location.search).get('auto') === '1', []);
+  const reel = useMemo(() => new URLSearchParams(location.search).get('reel') === '1', []);
+  const stateRef = useRef(m); stateRef.current = m;
+  const phaseRef = useRef(phaseIdx); phaseRef.current = phaseIdx;
+  useEffect(() => {
+    if (!auto) return;
+    let dead = false; const restore = seedRandom(0x5eed1e55);
+    sensors.setDemo(true); setDemo(true); setProbe('ok');
+    void play({
+      spec, minTrials: module.minTrials ?? 1, highlight: reel, phaseIndex: () => phaseRef.current, go: (i) => setPhaseIdx(i), state: () => measurer.current?.state ?? stateRef.current,
+      start: async () => { await measurer.current!.start(); }, stop: () => measurer.current?.stop(), poke: (id) => measurer.current?.poke?.(id),
+      setParam: (k, v) => setParams((p) => ({ ...p, [k]: v })), click: (sel) => document.querySelector<HTMLElement>(sel)?.click(), cancelled: () => dead,
+      finished: () => { const next = reel ? nextInReel(spec.id) : null; navigate(next ? `/lab/${next}?auto=1&reel=1` : '/', true); },
+    });
+    return () => { dead = true; restore(); sensors.setDemo(false); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- entering a phase: allow only its sensor, stop the previous one, set the scene, say the words
@@ -117,6 +138,12 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
   }, [phaseIdx, online, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   // keep the trials so the record and the note survive leaving the app
   useEffect(() => { if (m.trials.length && m.trials.length !== prog.trials.length) { const p = { ...prog, trials: m.trials }; setProg(p); saveProgress(spec.id, p); } }, [m.trials.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // a correct, accepted measurement: a ring pulses round the stage and the phone taps (the haptic plugin is already in the app)
+  useEffect(() => {
+    if (m.trials.length > seen.current) { setPulse(true); success(); const id = setTimeout(() => setPulse(false), 800); seen.current = m.trials.length; return () => clearTimeout(id); }
+    seen.current = m.trials.length;
+  }, [m.trials.length]);
 
   const go = useCallback((i: number) => { tap(); setPhaseIdx(Math.max(0, Math.min(PHASES.length - 1, i))); setRecord(false); }, []);
   const toggleLang = () => { const l: Lang = lang === 'en' ? 'ta' : 'en'; setLanguage(l); setLang(l); };
@@ -280,12 +307,12 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
         <span className={`net ${online ? 'on' : 'off'}`}>{online ? '' : u('offline', lang)}</span>
         <button className="icon-btn" onClick={toggleLang} aria-label="Language">{lang === 'en' ? 'த' : 'En'}</button>
       </header>
-      <div className="stage-wrap"><div ref={stageEl} className="ar-stage dark" />{module.preview === 'camera' && <CameraPreview frame={module.frameParam ? params[module.frameParam] : undefined} />}<PerfHud stage={stage} tick={hudTick} /></div>
+      <div className={`stage-wrap ${pulse ? 'pulse' : ''}`}><div ref={stageEl} className="ar-stage dark" />{module.preview === 'camera' && <CameraPreview frame={module.frameParam ? params[module.frameParam] : undefined} />}<PerfHud stage={stage} tick={hudTick} /></div>
       <ol className="dots">{PHASES.map((p, i) => <li key={p} className={i === phaseIdx ? 'now' : i < phaseIdx ? 'past' : ''} onClick={() => i <= phaseIdx && go(i)} />)}</ol>
-      <section className="lab-body">
+      <section className="lab-body" key={phaseIdx}>
         <div className="tutor">
           <small className="goal">{phaseIdx + 1}/9 · {t(phase.goal, lang)}</small>
-          <p lang={lang}>{t(phase.script, lang)}</p>
+          <StreamText text={t(phase.script, lang)} lang={lang} />
           <button className="icon-btn small" onClick={() => void speak(t(phase.script, lang), lang)} aria-label="Read aloud"><Icon name="sound" size={20} /></button>
         </div>
         {body()}
@@ -296,6 +323,18 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
       </footer>
     </main>
   );
+}
+
+/** The tutor's words appear as if being said (about 100 characters a second); a tap shows them all. Reduced-motion settings skip it. */
+function StreamText({ text, lang }: { text: string; lang: Lang }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    setN(0);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setN(text.length); return; }
+    const id = setInterval(() => setN((k) => { if (k >= text.length) { clearInterval(id); return k; } return k + 2; }), 20);
+    return () => clearInterval(id);
+  }, [text]);
+  return <p lang={lang} onClick={() => setN(text.length)} aria-label={text}>{text.slice(0, n)}<span className="caret" hidden={n >= text.length} /></p>;
 }
 
 function Readout({ m, lang }: { m: MeasureState; lang: Lang }) {
