@@ -145,7 +145,50 @@ only the Gemini API key and the Groq key, keys only on the server.
     (flat neon materials). Particles, bars and pips are instanced meshes.
 46. **APK growth is measured, not estimated**: release APK 12,728,775 bytes against 12,649,859 for v1.2.0 (+78,916 bytes,
     0.62%). The "6.4 MB" in the brief is the old debug APK of Round 1, not the baseline.
-47. **Built beyond P0: Sound Lab (P1)**, because it exercises the microphone path and FFT that nothing else does.
-    **Not built in this round: P1 Speed Trap and Fizz Rate Lab, and P2 (Reaction Builder, Breathing Lab, Leaf Lab,
-    Triangle Angle Sum).** The brief says to finish P0 fully rather than do everything partly; the engine, the sensor
-    service (microphone, camera frames) and the AR kit already cover what those need.
+47. **Built beyond P0: Sound Lab (P1)**, because it exercises the microphone path and FFT that nothing else does. The rest of
+    P1 and P2 followed in the next round (#48–#51).
+
+## Round 2, part 2: all thirteen experiments, the home screen, demo mode, robustness (2026-12-17)
+
+48. **Speed Trap times from the frames' own clocks.** The camera service now stamps each frame with
+    `requestVideoFrameCallback`'s `captureTime` (falling back to the display time), not the time the app got round to it. A
+    crossing is the activity-weighted time of a burst in a gate strip, and a burst ends only after a 250 ms pause, so an
+    object longer than the strip (which lights it at its front and back edges) is ONE crossing whose centre is the middle of
+    the two. Whole-picture brightness drift is subtracted before the strips are compared, so a cloud or auto-exposure is not
+    a crossing. The uncertainty shown is one frame at each gate.
+49. **Fizz Rate measures sound, and says so.** The 2–8 kHz band power above the room's own level is a proxy for bubbling
+    rate. A trial starts at +6 dB and ends when the smoothed fizz has stayed under a quarter of its peak for 3 s. The
+    prediction question is built so the physics is right: with plenty of baking soda the vinegar is the limiting reagent, so
+    more vinegar means longer and more fizz.
+50. **Reaction Builder keeps the chemistry in data.** Molecules, coefficients and shapes are data; atom counts are computed from
+    them, never typed in, and a test checks every reaction is balanced and that every reactant atom has exactly one product
+    atom of the same element (that pairing drives the animation). Shapes are illustrative, not exact geometry.
+51. **Leaf area is scaled by a frame the student sizes**, not by finding the reference square automatically: sizing a
+    frame to a drawn 5 cm square is robust and needs no computer vision beyond the green threshold. Only the biggest
+    connected green patch counts. The uncertainty covers edge pixels and frame size, not tilt or shadows, and the screen says so.
+    **Triangle Angle Sum's drift guard** is four things: measure the gyro bias at rest, subtract it, re-learn it whenever the
+    phone is still for 0.4 s, and ignore rates within 0.6 deg/s of the bias; tests show a 2 deg/s bias makes the unguarded sum
+    wrong by more than 15° and the guarded one right to within 5°.
+52. **Home is CSS and text only.** Four subject tiles, then cards (class, sensor, offline, minutes). The 3D library is kept at
+    `/library`. The experiment's code is fetched when a finger goes down on its card, never before, so the home screen stays
+    light (an idle prefetch pulled three.js into the home screen and was removed).
+53. **Guided Demo Mode drives the real screen** (it clicks the real buttons) with each experiment's own demo simulator, at real
+    speed, from a seeded random generator, so a recording shows exactly what a student sees and every run looks the same. It
+    is behind a developer flag (seven taps on the home logo, or `?dev`). The demo reel is one highlight from each subject.
+    A bug it found: a demo simulator that counted virtual time while the maths integrated real time (the Triangle demo
+    turned 35% too far under load): demo simulators now use real elapsed time.
+54. **Trouble is reported, never hung.** The sensor service raises a *trouble* when a permission is refused, taken away
+    (track `ended`), the sensor is missing, or it goes quiet for 4 s while measuring; the screen shows a plain message with
+    **Demo mode** and **Try again**. Sending the app to the background ends the trial cleanly. Rapid taps are rate-limited.
+    Saved progress is validated on load. Each experiment sits in its own error boundary; a scene that cannot get WebGL
+    leaves the numbers working.
+55. **Browser checks, honestly scoped.** `scripts/browser/*` run the production build in headless Chromium: Guided Demo Mode
+    for all 13, a scene self-check (update ms, objects, GPU geometries and textures, and that disposal returns them to zero),
+    an open/close leak test (stages, render loops, sensors, JS heap after GC from the 10th cycle), a robustness suite, and a
+    desktop performance proxy at 4x CPU slowdown. A heap-snapshot diff of 40 open/close cycles showed the early heap growth is
+    V8 compiled code and browser timing entries, not application objects. **None of this is a phone measurement**: WebGL is
+    software here, so frame times are JavaScript submission cost, not GPU cost.
+56. **Measure with a plain static server.** `vite preview` proxies /api to a missing backend, and that stalled the experiment
+    chunk by ~6 s, which would have been reported as "open time". `scripts/browser/serve.mjs` is used instead.
+57. **`scripts/planner-live-check.mjs` exists but was not run**: no API keys on this machine, and it refuses to run without
+    them rather than pretend. The planner's results now carry `via` (built-in, cache, groq, gemini, fallback) and `attempts`.
