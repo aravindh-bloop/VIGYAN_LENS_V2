@@ -46,7 +46,7 @@ export function Runner({ id }: { id: string }) {
   const [loaded, setLoaded] = useState<{ spec: ExperimentSpec; module: ExperimentModule } | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    let off = false;
+    let off = false; setLoaded(null); setError(null); // a different experiment: never show the old one while the new one loads
     resolveExperiment(id).then((l) => {
       const problems = validateSpec(l.spec);
       if (problems.length) throw new Error(`This experiment is not valid: ${problems[0]}`);

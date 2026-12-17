@@ -25,7 +25,7 @@ class TrapMeasurer extends BaseMeasurer {
     if (!r) return;
     this.state.live.actA = r.act.a; this.state.live.actB = r.act.b;
     if (!wasCal && d.calibrated) {
-      const m = { noise: d.noise, bright: d.bright };
+      const m = { noise: d.noise, bright: d.bright, frame_ms: d.frameMs };
       const g = failedGate(this.ctx.spec, { ...m, dt: 1 });
       if (g) { this.releaseSensors(); this.set({ status: 'failed', hint: g.message, result: m }); return; }
       this.set({ status: 'running', hint: FAIL('Ready. Roll the object across both gates.', 'தயார். பொருளை இரு வாயில்கள் வழியே உருட்டுங்கள்.') });

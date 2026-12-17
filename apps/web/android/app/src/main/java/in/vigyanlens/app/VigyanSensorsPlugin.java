@@ -23,6 +23,26 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class VigyanSensorsPlugin extends Plugin implements SensorEventListener {
     private SensorManager manager;
     private boolean running = false;
+    // motion: the accelerometer drives the events, the gyroscope's latest reading rides along
+    private boolean motionRunning = false;
+    private final float[] gyro = new float[3];
+    private final SensorEventListener motionListener = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent e) {
+            if (e.sensor.getType() == Sensor.TYPE_GYROSCOPE) {
+                gyro[0] = e.values[0]; gyro[1] = e.values[1]; gyro[2] = e.values[2];
+                return;
+            }
+            JSObject o = new JSObject();
+            o.put("t", e.timestamp / 1_000_000.0); // ms on the sensor clock
+            o.put("ax", e.values[0]); o.put("ay", e.values[1]); o.put("az", e.values[2]);
+            // rad/s to deg/s; x = beta, y = gamma, z = alpha as in the web's DeviceMotionEvent
+            o.put("gx", Math.toDegrees(gyro[0])); o.put("gy", Math.toDegrees(gyro[1])); o.put("gz", Math.toDegrees(gyro[2]));
+            notifyListeners("motion", o);
+        }
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+    };
 
     @PluginMethod
     public void startMagnet(PluginCall call) {
@@ -33,6 +53,34 @@ public class VigyanSensorsPlugin extends Plugin implements SensorEventListener {
         int periodUs = 1_000_000 / Math.max(1, Math.min(hz, 50));
         running = manager.registerListener(this, s, periodUs);
         if (running) call.resolve(); else call.reject("could-not-start");
+    }
+
+    /**
+     * Motion at full precision. The WebView's DeviceMotionEvent rounds the accelerometer to 0.1 m/s² and the gyroscope to
+     * 0.1 deg/s (measured on the test phone), which hides a breathing signal. This delivers the raw values.
+     */
+    @PluginMethod
+    public void startMotion(PluginCall call) {
+        manager = (SensorManager) getContext().getSystemService(Context.SENSOR_SERVICE);
+        Sensor acc = manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), gyr = manager.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
+        if (acc == null) { call.reject("no-accelerometer"); return; }
+        int hz = Math.max(1, Math.min(call.getInt("hz", 50), 100)), periodUs = 1_000_000 / hz;
+        stopMotionInternal();
+        boolean ok = manager.registerListener(motionListener, acc, periodUs);
+        if (gyr != null) manager.registerListener(motionListener, gyr, periodUs);
+        motionRunning = ok;
+        if (ok) call.resolve(new JSObject().put("gyro", gyr != null)); else call.reject("could-not-start");
+    }
+
+    @PluginMethod
+    public void stopMotion(PluginCall call) {
+        stopMotionInternal();
+        call.resolve();
+    }
+
+    private void stopMotionInternal() {
+        if (manager != null && motionRunning) manager.unregisterListener(motionListener);
+        motionRunning = false;
     }
 
     @PluginMethod
@@ -79,8 +127,8 @@ public class VigyanSensorsPlugin extends Plugin implements SensorEventListener {
     }
 
     @Override
-    protected void handleOnPause() { stop(); }
+    protected void handleOnPause() { stop(); stopMotionInternal(); }
 
     @Override
-    protected void handleOnDestroy() { stop(); }
+    protected void handleOnDestroy() { stop(); stopMotionInternal(); }
 }

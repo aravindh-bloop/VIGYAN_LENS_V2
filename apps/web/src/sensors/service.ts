@@ -26,7 +26,7 @@ export type Sim<C extends Channel> = (emit: (s: Payload[C]) => void) => () => vo
 export const MOTION_HZ = 50, MAG_HZ = 20, MIC_FPS = 20, FFT_SIZE = 2048;
 export const CAM_W = 64, CAM_H = 48;
 
-type NativeSensors = { startMagnet(o: { hz: number }): Promise<void>; stopMagnet(): Promise<void>; setTorch(o: { on: boolean }): Promise<void>; addListener(e: 'magnet', cb: (d: { x: number; y: number; z: number }) => void): Promise<{ remove(): Promise<void> }> };
+type NativeSensors = { startMotion(o: { hz: number }): Promise<{ gyro: boolean }>; stopMotion(): Promise<void>; addListener(e: 'motion', cb: (d: { t: number; ax: number; ay: number; az: number; gx: number; gy: number; gz: number }) => void): Promise<{ remove(): Promise<void> }>; startMagnet(o: { hz: number }): Promise<void>; stopMagnet(): Promise<void>; setTorch(o: { on: boolean }): Promise<void>; addListener(e: 'magnet', cb: (d: { x: number; y: number; z: number }) => void): Promise<{ remove(): Promise<void> }> };
 const Native = isNative ? registerPlugin<NativeSensors>('VigyanSensors') : null;
 
 type Stopper = () => void;
@@ -104,7 +104,7 @@ export class SensorService {
     let stop: Stopper | void = undefined;
     try {
       if (this.demo && sim && !noSim) stop = sim((s) => this.emit(c, s));
-      else if (c === 'motion') stop = this.startMotion();
+      else if (c === 'motion') stop = await this.startMotionBest();
       else if (c === 'magnet') stop = await this.startMagnet();
       else if (c === 'mic') stop = await this.startMic();
       else stop = await this.startCamera();
@@ -122,6 +122,22 @@ export class SensorService {
   stopAll() { for (const c of Object.keys(this.stoppers) as Channel[]) this.end(c); }
 
   // ---- motion
+  /** In the app: the native sensors at full precision (the WebView rounds the accelerometer to 0.1 m/s²). In a browser, or if
+   *  the native start fails: DeviceMotionEvent. */
+  private async startMotionBest(): Promise<Stopper> {
+    if (Native) {
+      try {
+        let base = 0;
+        const h = await Native.addListener('motion', (d) => {
+          const now = performance.now(); base ||= now - d.t; // sensor clock → page clock, once
+          this.emit('motion', { t: d.t + base, rot: { alpha: d.gz, beta: d.gx, gamma: d.gy }, acc: { x: d.ax, y: d.ay, z: d.az } });
+        });
+        await Native.startMotion({ hz: MOTION_HZ });
+        return () => { void h.remove(); void Native!.stopMotion().catch(() => {}); };
+      } catch (e) { console.warn('[sensors] native motion unavailable, using the web sensor', e); }
+    }
+    return this.startMotion();
+  }
   private startMotion(): Stopper {
     let last = 0;
     const on = (e: DeviceMotionEvent) => {

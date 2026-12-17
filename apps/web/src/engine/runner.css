@@ -15,7 +15,7 @@
 .dots { display: flex; gap: 6px; list-style: none; margin: 8px 14px 0; padding: 0; }
 .dots li { flex: 1; height: 5px; border-radius: 3px; background: #1b2740; }
 .dots li.past { background: #0e7490; } .dots li.now { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
-.lab-body { flex: 1; overflow-y: auto; padding: 8px 14px 12px; }
+.lab-body { flex: 1; overflow-y: auto; padding: 8px 14px 28px; }
 .lab-body .card { background: #0f1830; color: #e6edf7; border-color: #22d3ee; box-shadow: 0 4px 0 #0c6b7a; }
 .lab-body .muted { color: #8da2c4; } .lab-body .good { color: #a3e635; font-weight: 800; }
 .tutor { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px; }

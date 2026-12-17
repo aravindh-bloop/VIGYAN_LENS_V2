@@ -37,6 +37,14 @@
    }
   },
   {
+   "metric": "frame_ms",
+   "max": 50,
+   "message": {
+    "en": "The camera slowed down because it is too dark (fewer than 20 pictures a second). Use a much brighter light.",
+    "ta": "இருட்டாக இருப்பதால் கேமரா மெதுவாகிவிட்டது (விநாடிக்கு 20 படங்களுக்கும் குறைவு). மிகப் பிரகாசமான வெளிச்சம் பயன்படுத்துங்கள்."
+   }
+  },
+  {
    "metric": "dt",
    "min": 0.04,
    "max": 6,

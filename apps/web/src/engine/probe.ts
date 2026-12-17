@@ -10,6 +10,8 @@ if (typeof window !== 'undefined' && new URLSearchParams(location.search).has('p
     ctorMs: () => Stage.lastCtorMs,
     endCamera: () => sensors.cameraStream?.getTracks().forEach((t) => { t.stop(); t.dispatchEvent(new Event('ended')); }),
     crash: (on: boolean) => { (window as unknown as { __vigyanCrash?: boolean }).__vigyanCrash = on; },
+    /** raw samples from the motion channel for `ms` (what the experiments receive: native in the app, DeviceMotionEvent in a browser) */
+    rawMotion: (ms: number) => new Promise<number[][]>((resolve) => { const out: number[][] = []; const off = sensors.on('motion', (s) => out.push([s.t, s.rot?.alpha ?? NaN, s.rot?.beta ?? NaN, s.rot?.gamma ?? NaN, s.acc?.x ?? NaN, s.acc?.y ?? NaN, s.acc?.z ?? NaN])); setTimeout(() => { off(); resolve(out); }, ms); }),
     stages: () => Stage.live, loops: () => Stage.looping, sensors: () => sensors.active().length, demo: () => sensors.isDemo,
     lastDispose: () => Stage.lastDispose,
     selfCheck: (seconds?: number, only?: string[]) => import('./selfcheck').then((m) => m.selfCheck(seconds, only)),
