@@ -14,7 +14,6 @@ import { config } from './config.js';
 import { guardWords } from './guard.js';
 import { identify } from './identify.js';
 import { handleLiveSocket, LiveGate, LIVE_LIMITS, liveAddress } from './live.js';
-import { planExperiment, tutorNote } from './experiments.js';
 import { lessonFromConcept, lessonFromImage } from './plan.js';
 import { quizFor } from './quiz.js';
 import { store } from './store.js';
@@ -133,42 +132,6 @@ app.get('/api/files/:id/:name', async (c) => {
   const file = await store.getFile(c.req.param('id'), c.req.param('name'));
   if (!file) return c.text('not found', 404);
   return c.body(new Uint8Array(file.bytes), 200, { 'Content-Type': file.mime, 'Content-Length': String(file.bytes.length), 'Cache-Control': 'public, max-age=31536000, immutable' });
-});
-
-// ---- experiments: plan one for a new chapter (a page photo, or typed words), and the tutor's follow-ups ----
-app.post('/api/experiments/plan', async (c) => {
-  const type = c.req.header('content-type') || '';
-  if (!withinAllowance(c)) return c.json({ error: 'That is a lot of chapters for one day. Try again tomorrow.', code: 'daily-limit' }, 429);
-  try {
-    if (type.startsWith('image/')) {
-      const image = Buffer.from(await c.req.arrayBuffer());
-      if (image.length < 1000) return c.json({ error: 'That picture is too small to read.' }, 400);
-      if (image.length > 15 * 1024 * 1024) return c.json({ error: 'That picture is too big: the limit is 15 MB.' }, 413);
-      return c.json(await planExperiment({ image }));
-    }
-    const body = await c.req.json().catch(() => null);
-    const text = String(body?.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
-    if (text.length < 2) return c.json({ error: 'Type a science idea, like "pendulum".' }, 400);
-    const verdict = await guardWords(text, 'concept');
-    if (!verdict.ok) return c.json({ error: verdict.message, code: 'unsafe' }, 422);
-    return c.json(await planExperiment({ text }));
-  } catch (e) { console.error('[experiment] failed', e); return c.json({ error: explainFailure(e), code: 'failed' }, 502); }
-});
-
-// {mode: 'question' | 'feedback', title, results: string[], question?, language}
-app.post('/api/experiments/ask', async (c) => {
-  const body = await c.req.json().catch(() => null);
-  const mode = body?.mode === 'question' ? 'question' : 'feedback';
-  const question = String(body?.question ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
-  if (mode === 'question') {
-    if (question.length < 2) return c.json({ error: 'Ask a question.' }, 400);
-    const verdict = await guardWords(question, 'tutor');
-    if (!verdict.ok) return c.json({ error: verdict.message, code: 'unsafe' }, 422);
-  }
-  if (!withinAllowance(c)) return c.json({ error: 'That is a lot of questions for one day.', code: 'daily-limit' }, 429);
-  const results = (Array.isArray(body?.results) ? body.results : []).slice(0, 10).map((r: unknown) => String(r).slice(0, 200));
-  try { return c.json(await tutorNote({ mode, title: String(body?.title ?? '').slice(0, 100), results, question, language: body?.language === 'ta' ? 'ta' : 'en' })); }
-  catch (e) { console.warn('[experiment] ask failed', String((e as Error)?.message).slice(0, 120)); return c.json({ error: explainFailure(e) }, 502); }
 });
 
 // ---- the tutor ----

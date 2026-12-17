@@ -1,67 +1,55 @@
-# SUMMARY: where VIGYAN LENS stands (2026-12-17, Round 2)
+# SUMMARY: where VIGYAN LENS stands (2026-12-15)
 
-Round 1 was one finished experiment, the pendulum chapter. Round 2 turns the app into an **experiment engine** and adds
-the rest of the P0 experiments. All of it typechecks, builds, and passes **130 unit tests**. **None of the Round 2
-sensors, AR scenes or planner calls has been run on a phone or against the live models yet.**
+Branch `vigyan-lens`, the project history. **The full pendulum flow works end to end in a browser at
+phone size against the real Gemini and Groq. It has not been run on a phone yet.** The debug APK is built:
+`apps/web/android/app/build/outputs/apk/debug/app-debug.apk` (6.4 MB). It contains no API keys (checked).
 
-## What is built
+## Done
 
-| Area | State |
-|---|---|
-| Phase skeleton | The pendulum's flow as nine reusable phases (architecture.md) |
-| Experiment spec | TypeScript types + a runtime validator in `packages/shared`; English and Tamil content; quality gates; offline flag |
-| Registry and runner | Specs, measurement modules and AR scenes are lazy chunks; one `Runner` screen walks any experiment; route `/lab/<id>`; library entries |
-| Planner (new chapters) | Typed words and scanned-page concepts: built-in match by tags (offline, no model) → kept plan → one server call (Groq for words, Gemini for pages, each the other's backup) → validated spec → scripted fallback; cached by hash; tutor questions and a personal note fetched while the student analyses |
-| Sensor service | Motion (50 Hz), compass (native plugin), microphone (FFT 2048, parabolic peak), camera (64×48 frames, torch); start/stop by listener, claimed per phase, stops on background and on exit; Simulated Demo Mode |
-| AR kit | Stage (30 fps cap, render on demand, hidden = stopped, disposal), glow trail, vector arrow, live plot, beaker, instanced particles, angle arc, ruler, labels |
-| **P0 experiments** | **Pendulum** (length vs period, energy bars, phase space, prediction ghost, g) · **Magnet Hunt** · **pH Indicator Lab** · **Pulse Lab** · **Clinometer** · **Dice Probability Lab** · P1 **Sound Lab** (microphone: pitch, note, spectrum bars, wave) |
-| Offline | Built-in experiments, sensors, AR, quiz, lab record, voice: no network. An "Offline" note shows; new chapters and questions say they need the internet |
-| Performance | Budgets and the measured size change in PERF.md; `scripts/perf-report.sh`; a hidden readout (five taps on the title) |
-| Debug APK | Built (`apps/web/android/app/build/outputs/apk/debug/app-debug.apk`, 17.7 MB, debug) |
+| # | Item | State |
+|---|---|---|
+| 1 | Pendulum flow end to end | Scan → concept card → predict → measure (live graph) → result → Prediction Ghost (AR) → 3 trials → T vs √L, g → explanation (EN/தமிழ்) → quiz → lab record. Last run: concept card 1.8 s from a fresh read, agent turns 0.35–0.85 s, trials within 0.4% of the formula, g = 9.81 m/s² (0.1%), no page errors |
+| 2 | Simulated sensor harness (dev only) | `physics/simulate.ts`; in the app only in dev builds (`?simsensor` / Settings), with a banner; none of it in a production bundle |
+| 3 | Unit tests | 27 passing (`pnpm --filter @vigyan/web test`): 20/40/60 cm within ±3% (actual 0.1–0.3%), g within ±5% (actual 0.3%), accelerometer only, held still, too wide (35°, flagged), too short, no samples, noisy, bumps, pure noise, the phone twisting on the string |
+| 4 | Speed | Streamed plan (concept first) with a hedged second request; streamed explanations; plans cached by image hash on the phone and the server (re-scan 0.02–0.1 s); the next trial's words prefetched while measuring; the quiz warmed in the background; stage timings in the console in dev builds |
+| 5 | Failure handling | Offline and unreachable messages; a written tutor script for every step when no model answers; 429 retry → other Groq model → Gemini; Groq plans typed concepts if Gemini fails; camera/mic/motion permission messages; no-swing / too-few / uneven / too-wide; blurry/dark/not-a-page photos. Server paths tested with bad keys |
+| 6 | Polish | VIGYAN LENS branding, new icon and splash (all sizes), dark theme including Android system bars, skeleton loaders, big touch targets, portrait only |
+| 7 | Demo mode | Settings toggle: big text, the sample page read in advance (opens in 0.1 s). Sensors untouched |
+| 8 | `pnpm demo:serve` | Server + Cloudflare quick tunnel, prints the https address. Tunnel verified (HTTP 200) |
+| 9 | Submission docs | README (credit + licence), architecture.md (Mermaid), DEMO_SCRIPT.md, REAL_VS_STUBBED.md, DECISIONS.md, PHONE_TEST.md |
+| 10 | Debug APK | Built, with the sample-page button for recording |
 
-## Verified by tests (simulated signals)
+Also: Upload PDF (pdf.js page picker), Type a concept, the "coming soon" path for other pages, the Speed of Sound and
+Projectile tiles, the `measure_sound` / `track_object` stubs (TODO, return `coming_soon`).
 
-Pendulum period/length fit and g, twist rejection · magnet: calibration, turning is not a magnet, sweep peak position,
-1/d³ exponent · pH hue ↔ pH table, warm-light correction, patch reading · BPM from synthetic PPG at 55–160 bpm with noise
-and drift, finger detection · tan height, pitch from gravity, angle-error bound · shake detection (still, tilt, bump,
-weak, one and two shakes), fair dice, chi-squared, law of large numbers · FFT peak, note names, steady-pitch tracker, spectrum bars · spec validation, tag
-routing, draft→spec, clamping, fallback · AR kit (particles, trail, beaker, arrow, arc) · sensor lifecycle. Tests found two
-real bugs (the pulse peak resolution at high rates; the trail ring buffer being overwritten while read); both fixed.
+## Not tested on a real device
 
-## Not tested on a device (do these first: REAL_DEVICE_TEST_CHECKLIST.md)
+- Whether `devicemotion` (with `rotationRate`) fires in the app's WebView on your phone, and whether real periods
+  match a stopwatch. **This is the one thing that decides the demo.**
+- Camera and microphone permission prompts, the AR overlay on a real camera, Android text-to-speech (and whether a
+  Tamil voice is installed), the share sheet, the tunnel from the phone.
+- The voice Q&A tutor (Gemini Live) through the app (the API itself was tested).
+- A real PDF through the page picker.
 
-- Everything Round 2 on a phone: sensor data, the native compass plugin and torch fallback, camera permission in the
-  WebView, the AR scenes' look and speed, text-to-speech in Tamil, `requestVideoFrameCallback` frame rates.
-- The planner against the live Gemini and Groq (no keys on the machine used for this round): the response schema, Tamil
-  quality, the planning time. The assembly, validation and fallback are tested with mocked drafts.
-- Measured performance on a phone (PERF.md has the empty table).
+## What to do first when you're back
 
-## Known limits
+1. **Follow PHONE_TEST.md, sections 1–6** (about 15 minutes): install, connect, scan, and one 30 cm measurement
+   checked against a stopwatch. If the period is off or nothing is detected, send me what the checklist's last
+   section asks for (server log, `adb logcat`, the `chrome://inspect` console, the numbers).
+2. If it works, finish the checklist, then **record per DEMO_SCRIPT.md**.
+3. **Rotate the two API keys after the competition.** They were pasted into the chat. They are not in git or the APK,
+   but treat them as exposed.
+4. **Put the branch somewhere safe.** Push it to your own GitHub repository.
 
-- **AR is an overlay, not world-anchored**: dark scenes drawn on screen, not pinned to the room. The camera is used as a
-  sensor (pH, pulse), not as a see-through background.
-- **pH is approximate (±1)**: red-cabbage colour table from published charts, not calibrated by us; the phone's auto
-  white-balance limits it. **Magnet poles** (N/S) assume the phone lies screen-up over the magnet. **Clinometer**
-  accuracy is set by a steady hand (1° ≈ 0.5 m at 15 m).
-- A planned (non built-in) experiment is a generic model (graph, vectors, motion path, shape) with a slider: there is no sensor.
-- **Not built:** P1 Speed Trap and Fizz Rate Lab; P2 Reaction Builder, Breathing Lab, Leaf Lab, Triangle Angle Sum
-  (DECISIONS.md #47). The microphone and camera-frame channels they need already exist in the sensor service.
-- The original pendulum chapter and Show & Learn are unchanged.
+## Things to know
 
-## Rebuild
-
-`JAVA_HOME=$(mise where java@temurin-21.0.13+9.0.LTS) ANDROID_HOME=~/Android/Sdk pnpm apk` (debug) or `pnpm apk:release`
-(signed, key outside the repo). Tests: `pnpm --filter @vigyan/web test`. Perf: `scripts/perf-report.sh <id> 5`.
-
-
-## Update: second half of Round 2 (2026-12-17)
-
-- **13 experiments** now exist (added Speed Trap, Fizz Rate, Breathing, Reaction Builder, Leaf Lab, Triangle Angle Sum),
-  a home screen with four subject tiles, Guided Demo Mode (`?auto=1`, dev-flagged), per-experiment error boundaries.
-- **Verified:** 202 unit tests; typecheck clean; headless Chromium: all 13 play 9/9 phases in demo mode, scene self-check
-  clean, robustness suite (refused permission, missing sensor, camera taken away, background, rotation, back, rapid taps,
-  crash, offline) all pass; 4x-throttle desktop proxy; **real phone over USB**: scene self-check, sensor availability
-  (motion 50-60 Hz, camera 30 fps + torch, mic 48 kHz, compass plugin delivering), gfxinfo frame stats (PERF.md).
-- **Found on the real phone and fixed:** WebView rounds motion data to 0.1 units; now native full-precision motion.
-- **Not yet verified by hand on the phone:** real Speed Trap / Pulse / Magnet Hunt / Fizz / Leaf / Triangle measurements.
-- **APK:** release 12,783,037 bytes (v1.2.0 12,649,859: +133,178); debug 17,803,982.
+- **The experiment's step order is fixed by the app.** The agent words each step and calls its tool (forced). This is
+  deliberate, for a reliable demo (DECISIONS.md #5); say "the tutor is an agent with guard-rails" in the pitch, not
+  "the AI decides everything".
+- **The AR is an overlay, not world-anchored.** It is turned against the phone's tilt. It animates the measured and
+  predicted periods; it does not track the real bob (REAL_VS_STUBBED.md).
+- **Rebuild the APK:** `JAVA_HOME=$(mise where java@temurin-21.0.13+9.0.LTS) ANDROID_HOME=~/Android/Sdk pnpm apk`
+  (the system Java is a JRE only; a JDK 21 was installed with mise and is not your default).
+- **Installed on this computer:** the Android SDK (`~/Android/Sdk`), Temurin JDK 21 (mise), pnpm 9.4.0 (npm -g),
+  cloudflared (`~/.cache/vigyan-lens/`). `playwright-core` was used for browser tests from a scratch folder, not added
+  to the repository.

@@ -4,9 +4,6 @@ import type { Subject } from '../lib/catalog';
 import { SENSOR_NAMES } from '../lib/catalog';
 import { Icon } from '../components/Icon';
 import { tap } from '../lib/haptics';
-import { listingsFor } from '../engine/registry';
-import { getLanguage } from '../lib/prefs';
-import { navigate } from '../lib/nav';
 
 export function SubjectSheet({ subject, onClose, onChapter }: { subject: Subject; onClose: () => void; onChapter: () => void }) {
   return (
@@ -17,23 +14,6 @@ export function SubjectSheet({ subject, onClose, onChapter }: { subject: Subject
           <div><small className="muted">{subject.tamil}</small><h2>{subject.name}</h2></div>
           <button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
-        {listingsFor(subject.id as 'physics').length > 0 && (
-          <ol className="chapters">
-            {listingsFor(subject.id as 'physics').map((x) => (
-              <li key={x.id}>
-                <button className="chapter active" onClick={() => { tap(); navigate(`/lab/${x.id}`); }}>
-                  <span className="ch-no">AR</span>
-                  <span className="ch-body">
-                    <b>{x.title[getLanguage()]}</b>
-                    <small>{x.blurb[getLanguage()]}</small>
-                    <span className="ch-tags"><span className="tag live">Experiment · works offline</span></span>
-                  </span>
-                  <Icon name="next" />
-                </button>
-              </li>
-            ))}
-          </ol>
-        )}
         <ol className="chapters">
           {subject.chapters.map((c, i) => (
             <li key={c.id}>

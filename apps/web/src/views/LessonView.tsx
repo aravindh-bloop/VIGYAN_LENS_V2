@@ -11,16 +11,12 @@ import { useEffect } from 'react';
 import { useLab } from '../lib/lab';
 import { chapterLessonId, setChapterLesson } from '../lib/chapter';
 import { PENDULUM_CHAPTER } from '../lib/catalog';
-import { planFromText } from '../engine/planner';
-import { useOnline } from '../engine/useOnline';
 
+const SENSOR_WORDS: Record<string, string> = { motion: 'the motion sensor', microphone: 'the microphone', camera: 'the camera', none: 'no special sensor' };
 
 export function LessonView({ onBack, onRetry }: { onBack: () => void; onRetry: () => void }) {
   const { id, phase, error, errorCode, pageUrl, partial, plan, cached } = useLesson();
   const [quiz, setQuiz] = useState(false);
-  const [planning, setPlanning] = useState(false);
-  const [planError, setPlanError] = useState<string | null>(null);
-  const online = useOnline();
   const p = plan ?? partial ?? {};
   const reading = phase === 'reading';
   // a pendulum page is the Simple Pendulum chapter: reading it is the "learn" stage of the journey
@@ -69,18 +65,10 @@ export function LessonView({ onBack, onRetry }: { onBack: () => void; onRetry: (
         ) : (
           <>
             <ExplainCard lessonId={id} />
-            <section className="card">
-              <span className="eyebrow">Experiment</span>
+            <section className="card soon">
+              <span className="eyebrow">Experiment coming soon</span>
               <h2>{plan.future_experiment || 'A hands-on experiment for this idea'}</h2>
-              <p className="muted">Open an AR experiment for this idea. If the app has one built in, it opens at once and works offline; otherwise it is planned now (this needs the internet).</p>
-              {planError && <p className="warn" role="alert">{planError}</p>}
-              <button className="btn primary" disabled={planning || (!online)} onClick={async () => {
-                setPlanning(true); setPlanError(null);
-                try { const r = await planFromText(`${plan.concept}. ${plan.summary} ${plan.facts.join(' ')}`.slice(0, 600)); navigate(`/lab/${r.id}`); }
-                catch (e) { setPlanError(String((e as Error).message)); }
-                setPlanning(false);
-              }}><Icon name="bolt" /> {planning ? 'Planning…' : 'Open the experiment'}</button>
-              {!online && <p className="small muted">Offline: new chapters need the internet. Built-in experiments are in the library.</p>}
+              <p className="muted">It will use {SENSOR_WORDS[plan.sensor] ?? 'a phone sensor'}. For now, try the pendulum: scan a page about the simple pendulum, or type "pendulum".</p>
             </section>
             <TutorPanel lessonId={id} />
             <div className="sticky-actions">
