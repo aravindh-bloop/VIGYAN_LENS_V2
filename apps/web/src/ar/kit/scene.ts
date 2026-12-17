@@ -64,13 +64,13 @@ export class Stage {
   private ptr: ((p: { x: number; y: number; down: boolean } | null, k: 'down' | 'move' | 'up') => void) | null = null;
   readonly view = { h: 4, w: 4, aspect: 1 };
   /** for the dev HUD and the self-check: fps, ms per frame, and the time the scene's own update took */
-  stats = { fps: 0, frameMs: 0, updateMs: 0, updateSamples: [] as number[] };
+  stats = { fps: 0, frameMs: 0, updateMs: 0, updateSamples: [] as number[], frameSamples: [] as number[] };
   /** live stages and running render loops in the whole page (the leak test checks these return to zero) */
-  static live = 0; static looping = 0; static lastDispose: { geometries: number; textures: number } | null = null;
+  static live = 0; static looping = 0; static current: Stage | null = null; static lastDispose: { geometries: number; textures: number } | null = null;
   private fpsAt = 0;
 
   constructor(private el: HTMLElement, private sceneImpl: ArScene, input: SceneInput) {
-    this.input = input; Stage.live++;
+    this.input = input; Stage.live++; Stage.current = this;
     this.renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'low-power' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setClearColor(BG, 1);
@@ -136,6 +136,7 @@ export class Stage {
     this.labels.flush(this.camera);
     this.dirty = false;
     this.stats.frameMs = performance.now() - t0;
+    if (this.stats.frameSamples.length < 4000) this.stats.frameSamples.push(this.stats.frameMs);
     this.frames++;
     if (now - this.fpsAt > 1000) { this.stats.fps = (this.frames * 1000) / (now - this.fpsAt); this.frames = 0; this.fpsAt = now; }
     if (moving || this.dirty) this.raf = requestAnimationFrame((t) => this.frame(t));

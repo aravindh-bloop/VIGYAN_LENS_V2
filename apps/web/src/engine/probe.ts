@@ -4,6 +4,9 @@ import { Stage } from '../ar/kit/scene';
 import { sensors } from '../sensors/service';
 if (typeof window !== 'undefined' && new URLSearchParams(location.search).has('probe')) {
   (window as unknown as { __vigyan: unknown }).__vigyan = {
+    setDemo: (on: boolean) => sensors.setDemo(on),
+    frames: () => ({ frameMs: Stage.current?.stats.frameSamples.slice() ?? [], updateMs: Stage.current?.stats.updateSamples.slice() ?? [] }),
+    resetFrames: () => { if (Stage.current) { Stage.current.stats.frameSamples.length = 0; Stage.current.stats.updateSamples.length = 0; } },
     stages: () => Stage.live, loops: () => Stage.looping, sensors: () => sensors.active().length, demo: () => sensors.isDemo,
     lastDispose: () => Stage.lastDispose,
     selfCheck: (seconds?: number, only?: string[]) => import('./selfcheck').then((m) => m.selfCheck(seconds, only)),

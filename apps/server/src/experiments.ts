@@ -12,7 +12,8 @@ import { generateJson, imagePart } from './gemini.js';
 import { chatJson } from './groq.js';
 import { store } from './store.js';
 
-export type PlanResult = { cached: boolean; concept: string; builtin?: string; spec?: ExperimentSpec; fallback?: boolean; poor?: 'blurry' | 'dark' | 'not_a_page' };
+/** `via` says which path produced the plan: a built-in match, the cache, Groq, Gemini (Groq failed or it was a picture), or the scripted fallback. */
+export type PlanResult = { cached: boolean; concept: string; builtin?: string; spec?: ExperimentSpec; fallback?: boolean; poor?: 'blurry' | 'dark' | 'not_a_page'; via?: 'built-in' | 'cache' | 'groq' | 'gemini' | 'fallback'; attempts?: number };
 
 const L10N = { type: 'object', properties: { en: { type: 'string' }, ta: { type: 'string' } }, required: ['en', 'ta'] };
 const QUIZ = { type: 'object', properties: { q: L10N, options: { type: 'array', items: L10N }, answer: { type: 'integer' }, why: L10N }, required: ['q', 'options', 'answer', 'why'] };
@@ -58,17 +59,17 @@ const sha = (b: Buffer | string) => createHash('sha256').update(b).digest('hex')
 const keep = (hash: string) => store.getFile('exp', `${hash}.json`).then((f) => (f ? (JSON.parse(f.bytes.toString('utf8')) as PlanResult) : null)).catch(() => null);
 const save = (hash: string, r: PlanResult) => store.putFile('exp', `${hash}.json`, Buffer.from(JSON.stringify(r)), 'application/json').catch(() => '');
 
-async function draftFromText(text: string, extra: string): Promise<Partial<ExperimentDraft>> {
+async function draftFromText(text: string, extra: string): Promise<{ draft: Partial<ExperimentDraft>; via: 'groq' | 'gemini' }> {
   const messages = [{ role: 'system' as const, content: RULES }, { role: 'user' as const, content: `The student typed: "${text}"${extra}` }];
-  try { return (await chatJson<Partial<ExperimentDraft>>({ model: 'agent', label: 'plan-experiment', maxTokens: 3500, temperature: 0.3, messages })).json; }
+  try { return { draft: (await chatJson<Partial<ExperimentDraft>>({ model: 'agent', label: 'plan-experiment', maxTokens: 3500, temperature: 0.3, messages })).json, via: 'groq' }; }
   catch (e) {
     console.warn('[experiment] Groq failed, Gemini plans it:', String((e as Error)?.message).slice(0, 100));
-    return (await generateJson<Partial<ExperimentDraft>>({ model: 'plan', system: RULES, parts: [{ text: `The student typed: "${text}"${extra}` }], schema: SCHEMA, maxTokens: 3500, temperature: 0.3, label: 'plan-experiment' })).json;
+    return { draft: (await generateJson<Partial<ExperimentDraft>>({ model: 'plan', system: RULES, parts: [{ text: `The student typed: "${text}"${extra}` }], schema: SCHEMA, maxTokens: 3500, temperature: 0.3, label: 'plan-experiment' })).json, via: 'gemini' };
   }
 }
-async function draftFromImage(image: Buffer, extra: string): Promise<Partial<ExperimentDraft>> {
+async function draftFromImage(image: Buffer, extra: string): Promise<{ draft: Partial<ExperimentDraft>; via: 'gemini' }> {
   const small = await sharp(image, { failOn: 'none' }).rotate().resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
-  return (await generateJson<Partial<ExperimentDraft>>({ model: 'plan', system: RULES, parts: [imagePart(small), { text: `Plan the lesson for this textbook page.${extra}` }], schema: SCHEMA, maxTokens: 3500, mediaResolution: 'low', temperature: 0.3, label: 'plan-experiment' })).json;
+  return { via: 'gemini', draft: (await generateJson<Partial<ExperimentDraft>>({ model: 'plan', system: RULES, parts: [imagePart(small), { text: `Plan the lesson for this textbook page.${extra}` }], schema: SCHEMA, maxTokens: 3500, mediaResolution: 'low', temperature: 0.3, label: 'plan-experiment' })).json };
 }
 
 async function plan(input: { image?: Buffer; text?: string }, hash: string): Promise<PlanResult> {
@@ -76,34 +77,34 @@ async function plan(input: { image?: Buffer; text?: string }, hash: string): Pro
   let extra = '';
   let last: Partial<ExperimentDraft> | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const draft = input.image ? await draftFromImage(input.image, extra) : await draftFromText(input.text!, extra);
+    const made = input.image ? await draftFromImage(input.image, extra) : await draftFromText(input.text!, extra), draft = made.draft;
     last = draft;
-    if (draft.page_quality && draft.page_quality !== 'ok') return { cached: false, concept: '', poor: draft.page_quality };
+    if (draft.page_quality && draft.page_quality !== 'ok') return { cached: false, concept: '', poor: draft.page_quality, via: made.via, attempts: attempt + 1 };
     const concept = draft.title?.en ?? input.text ?? 'Science idea';
-    if (draft.builtin && draft.builtin !== 'none' && draft.builtin in BUILT_IN_TAGS) return { cached: false, concept, builtin: draft.builtin };
+    if (draft.builtin && draft.builtin !== 'none' && draft.builtin in BUILT_IN_TAGS) return { cached: false, concept, builtin: draft.builtin, via: made.via, attempts: attempt + 1 };
     const built = draftToSpec(draft, id);
-    if (built.ok) return { cached: false, concept, spec: built.spec };
+    if (built.ok) return { cached: false, concept, spec: built.spec, via: made.via, attempts: attempt + 1 };
     console.warn('[experiment] draft invalid:', built.errors.slice(0, 3).join('; '));
     extra = `\nYour last answer had these problems, fix them: ${built.errors.slice(0, 5).join('; ')}`;
   }
   const concept = last?.title?.en ?? input.text ?? 'Science idea';
-  return { cached: false, concept, spec: fallbackSpec(concept, id), fallback: true };
+  return { cached: false, concept, spec: fallbackSpec(concept, id), fallback: true, via: 'fallback', attempts: 2 };
 }
 
 export async function planExperiment(input: { image?: Buffer; text?: string }): Promise<PlanResult> {
   if (input.text) {
     const hit = matchBuiltInId(wordsOf(input.text));
-    if (hit) return { cached: false, concept: input.text, builtin: hit }; // no model needed
+    if (hit) return { cached: false, concept: input.text, builtin: hit, via: 'built-in' }; // no model needed
   }
   const hash = sha(input.image ?? (input.text ?? '').toLowerCase().replace(/\s+/g, ' ').trim());
   const old = await keep(hash);
-  if (old) return { ...old, cached: true };
+  if (old) return { ...old, cached: true, via: 'cache' };
   const t0 = Date.now();
   let result: PlanResult;
   try { result = await plan(input, hash); }
   catch (e) {
     console.warn('[experiment] planning failed:', String((e as Error)?.message).slice(0, 120));
-    result = { cached: false, concept: input.text ?? 'Science idea', spec: fallbackSpec(input.text ?? 'Science idea', `plan-${hash.slice(0, 12)}`), fallback: true };
+    result = { cached: false, concept: input.text ?? 'Science idea', spec: fallbackSpec(input.text ?? 'Science idea', `plan-${hash.slice(0, 12)}`), fallback: true, via: 'fallback' };
   }
   console.log(`[experiment] planned in ${Date.now() - t0} ms${result.builtin ? ' → built-in ' + result.builtin : result.fallback ? ' (scripted fallback)' : ''}`);
   if (!result.fallback && !result.poor) await save(hash, result); // a fallback is not kept: the next try should reach the models
