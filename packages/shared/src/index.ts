@@ -2,6 +2,7 @@
 // streamed while a lesson is made.
 
 export * from './tools';
+export * from './packs';
 
 /** Where a lesson came from. */
 export type SourceKind = 'photo' | 'pdf' | 'concept';

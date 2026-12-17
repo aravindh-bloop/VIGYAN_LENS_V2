@@ -22,6 +22,8 @@ COPY apps/web/package.json apps/web/
 RUN pnpm install --frozen-lockfile --prod --filter @vigyan/server...
 COPY --from=build /app/apps/server/dist ./apps/server/dist
 COPY --from=build /app/apps/web/dist ./apps/web/dist
+COPY --from=build /app/apps/server/packs ./apps/server/packs
+COPY --from=build /app/apps/server/pack-sources ./apps/server/pack-sources
 WORKDIR /app/apps/server
 ENV PORT=8080 WEB_DIST=/app/apps/web/dist DATA_DIR=/tmp/vigyan-data
 EXPOSE 8080

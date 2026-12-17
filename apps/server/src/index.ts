@@ -17,6 +17,7 @@ import { handleLiveSocket, LiveGate, LIVE_LIMITS, liveAddress } from './live.js'
 import { lessonFromConcept, lessonFromImage } from './plan.js';
 import { quizFor } from './quiz.js';
 import { store } from './store.js';
+import { loadPacks, packRoutes } from './packs.js';
 import { agentTurn, explain, type AgentState, type AgentStep } from './tutor.js';
 
 const app = new Hono();
@@ -201,6 +202,9 @@ app.post('/api/identify', async (c) => {
     return c.json({ error: 'could not identify' }, 502);
   }
 });
+
+// ---- AR packs: the files an experiment needs, fetched by the app when it is first opened ----
+packRoutes(app, loadPacks({ packsDir: path.resolve(process.env.PACKS_DIR || 'packs'), webDist: path.resolve(process.env.WEB_DIST || '../web/dist') }));
 
 // ---- the web build, for trying the app in a phone's browser (the Android app carries its own copy) ----
 const webDist = process.env.WEB_DIST || path.resolve('../web/dist');
