@@ -123,6 +123,7 @@ export const BUILT_IN_TAGS: Record<string, string[]> = {
   clinometer: ['angle', 'height', 'tangent', 'trigonometry', 'elevation', 'triangle'],
   dice: ['dice', 'probability', 'chance', 'random', 'outcome', 'statistics'],
   speedtrap: ['speed', 'velocity', 'distance', 'motion', 'gate', 'speedometer'],
+  fizz: ['reaction', 'gas', 'bubbles', 'carbon', 'dioxide', 'fizz', 'vinegar', 'rate'],
   sound: ['sound', 'pitch', 'frequency', 'vibration', 'hertz', 'wave', 'note'],
 };
 /** The built-in experiment that best fits some concept words, or null. */

@@ -1,0 +1,267 @@
+{
+ "id": "fizz",
+ "subject": "chemistry",
+ "level": 7,
+ "title": {
+  "en": "Fizz Rate Lab",
+  "ta": "குமிழ் வேக ஆய்வு"
+ },
+ "tags": [
+  "reaction",
+  "gas",
+  "bubbles",
+  "carbon",
+  "dioxide",
+  "fizz",
+  "vinegar",
+  "rate"
+ ],
+ "measure": "fizz",
+ "scene": "fizz",
+ "offline": true,
+ "formula": "acid + baking soda → carbon dioxide + water + salt",
+ "gates": [
+  {
+   "metric": "spread",
+   "max": 3,
+   "message": {
+    "en": "The room is too noisy or changing. Wait for a quieter moment and try again.",
+    "ta": "அறை மிக இரைச்சலாக அல்லது மாறிக்கொண்டே இருக்கிறது. அமைதியான நேரத்தில் மீண்டும் முயலுங்கள்."
+   }
+  },
+  {
+   "metric": "peak",
+   "min": 8,
+   "message": {
+    "en": "No fizz was heard. Put the phone closer to the cup, use more baking soda, and pour faster.",
+    "ta": "குமிழ் ஒலி கேட்கவில்லை. போனை கோப்பைக்கு அருகில் வையுங்கள், அதிக சோடா, வேகமாக ஊற்றுங்கள்."
+   }
+  },
+  {
+   "metric": "duration",
+   "min": 5,
+   "message": {
+    "en": "The fizz was over too fast to measure. Use more vinegar and soda.",
+    "ta": "குமிழ் அளக்க முடியாத அளவு விரைவில் முடிந்தது. அதிக வினிகர், சோடா பயன்படுத்துங்கள்."
+   }
+  }
+ ],
+ "phases": [
+  {
+   "id": "learn",
+   "sensor": "none",
+   "ar": "beaker",
+   "goal": {
+    "en": "Baking soda and vinegar make a gas",
+    "ta": "சமையல் சோடாவும் வினிகரும் வாயுவை உருவாக்கும்"
+   },
+   "script": {
+    "en": "When baking soda meets vinegar, an acid, they react and make carbon dioxide gas, water and a salt. The gas escapes as bubbles. We can hear the bubbling, and the louder and faster it is, the faster the reaction goes.",
+    "ta": "சமையல் சோடா வினிகருடன் (அமிலம்) சேரும்போது வினைபுரிந்து கார்பன் டை ஆக்சைடு வாயு, நீர், உப்பு உருவாகும். வாயு குமிழிகளாக வெளியேறும். குமிழ்கள் கேட்கும்; அது உரத்து வேகமாக இருந்தால் வினை வேகமாக நடக்கிறது."
+   }
+  },
+  {
+   "id": "predict",
+   "sensor": "none",
+   "ar": "beaker",
+   "goal": {
+    "en": "Guess before you pour",
+    "ta": "ஊற்றும் முன் ஊகியுங்கள்"
+   },
+   "script": {
+    "en": "You will use plenty of baking soda and pour in vinegar twice: a small amount, then double. What will the bigger pour do?",
+    "ta": "நிறைய சமையல் சோடா எடுத்து இருமுறை வினிகர் ஊற்றுவீர்கள்: சிறிய அளவு, பிறகு இரு மடங்கு. பெரிய அளவு என்ன செய்யும்?"
+   },
+   "ask": {
+    "kind": "choice",
+    "prompt": {
+     "en": "With double the vinegar the fizzing will…",
+     "ta": "இரு மடங்கு வினிகரில் குமிழ்கள்…"
+    },
+    "right": 1,
+    "options": [
+     {
+      "en": "stop sooner",
+      "ta": "சீக்கிரம் நிற்கும்"
+     },
+     {
+      "en": "last longer and make more gas",
+      "ta": "நீண்ட நேரம் நீடித்து அதிக வாயு தரும்"
+     },
+     {
+      "en": "be exactly the same",
+      "ta": "அதே போல் இருக்கும்"
+     }
+    ]
+   }
+  },
+  {
+   "id": "setup",
+   "sensor": "mic",
+   "ar": "beaker",
+   "goal": {
+    "en": "Set up: a quiet room and a tall cup",
+    "ta": "தயாரிப்பு: அமைதியான அறையும் உயரமான கோப்பையும்"
+   },
+   "script": {
+    "en": "Put two heaped teaspoons of baking soda in a tall cup. Stand the phone against the cup with its microphone near the top, in a quiet room. Have the vinegar ready: about 20 millilitres for trial one, 40 for trial two. Enter the amount.",
+    "ta": "உயரமான கோப்பையில் இரண்டு குவித்த தேக்கரண்டி சமையல் சோடாவைப் போடுங்கள். அமைதியான அறையில் போனை கோப்பையில் சாய்த்து, மைக் மேலே இருக்குமாறு வையுங்கள். வினிகரைத் தயாராக வையுங்கள்: முதல் முறை சுமார் 20 மி.லி, இரண்டாம் முறை 40. அளவை உள்ளிடுங்கள்."
+   }
+  },
+  {
+   "id": "measure",
+   "sensor": "mic",
+   "ar": "beaker",
+   "goal": {
+    "en": "Pour and listen",
+    "ta": "ஊற்றிக் கேள்"
+   },
+   "script": {
+    "en": "Press Start and stay quiet for a second and a half while the app learns the room's sound. Then pour in the vinegar. The app finishes by itself when the fizzing has died down. Do the second amount in a clean cup.",
+    "ta": "தொடங்கு அழுத்தி, அறையின் ஒலியை ஆப் கற்கும் வரை ஒன்றரை விநாடி அமைதியாக இருங்கள். பிறகு வினிகரை ஊற்றுங்கள். குமிழ்கள் அடங்கியதும் ஆப் தானாக முடியும். இரண்டாவது அளவை சுத்தமான கோப்பையில் செய்யுங்கள்."
+   }
+  },
+  {
+   "id": "compare",
+   "sensor": "none",
+   "ar": "bars",
+   "goal": {
+    "en": "Your guess against the fizz",
+    "ta": "உங்கள் ஊகமும் குமிழ்களும்"
+   },
+   "script": {
+    "en": "The bars compare your two trials: how long the fizz lasted and how much there was in total.",
+    "ta": "கம்பிகள் உங்கள் இரு முயற்சிகளை ஒப்பிடுகின்றன: குமிழ் எவ்வளவு நேரம் நீடித்தது, மொத்தம் எவ்வளவு."
+   }
+  },
+  {
+   "id": "analyse",
+   "sensor": "none",
+   "ar": "graph",
+   "goal": {
+    "en": "The fizz over time",
+    "ta": "நேரத்துடன் குமிழ்கள்"
+   },
+   "script": {
+    "en": "Each curve is how strong the fizz was, second by second. It rises fast, then fades as the vinegar is used up.",
+    "ta": "ஒவ்வொரு வளைவும் விநாடிக்கு விநாடி குமிழ் வலிமை. அது வேகமாக ஏறி, வினிகர் தீரும்போது மங்கும்."
+   }
+  },
+  {
+   "id": "explore",
+   "sensor": "mic",
+   "ar": "beaker",
+   "goal": {
+    "en": "Change something",
+    "ta": "ஏதாவது மாற்று"
+   },
+   "script": {
+    "en": "Try warm vinegar, or a pinch less baking soda. Predict first, then measure.",
+    "ta": "சூடான வினிகர், அல்லது சிறிது குறைவான சோடாவை முயலுங்கள். முதலில் ஊகியுங்கள், பிறகு அளவிடுங்கள்."
+   }
+  },
+  {
+   "id": "explain",
+   "sensor": "none",
+   "ar": "beaker",
+   "goal": {
+    "en": "Why does it stop?",
+    "ta": "ஏன் நிற்கிறது?"
+   },
+   "script": {
+    "en": "The reaction runs until one ingredient is used up. With plenty of baking soda, the vinegar runs out first, so more vinegar means more gas for longer. Careful: the microphone only measures the sound of the bubbles, an estimate of the rate, not the amount of gas itself.",
+    "ta": "ஒரு மூலப்பொருள் தீரும் வரை வினை நடக்கும். நிறைய சோடா இருந்தால் வினிகர் முதலில் தீரும்; எனவே அதிக வினிகர் என்றால் அதிக நேரம் அதிக வாயு. கவனம்: மைக் குமிழ்களின் ஒலியை மட்டுமே அளக்கிறது; இது வேகத்தின் மதிப்பீடு, வாயுவின் அளவல்ல."
+   }
+  },
+  {
+   "id": "quiz",
+   "sensor": "none",
+   "ar": "beaker",
+   "goal": {
+    "en": "Quick quiz",
+    "ta": "சிறு வினாடி வினா"
+   },
+   "script": {
+    "en": "Three questions.",
+    "ta": "மூன்று கேள்விகள்."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "Which gas makes the bubbles?",
+      "ta": "குமிழ்களை உருவாக்கும் வாயு?"
+     },
+     "options": [
+      {
+       "en": "carbon dioxide",
+       "ta": "கார்பன் டை ஆக்சைடு"
+      },
+      {
+       "en": "oxygen",
+       "ta": "ஆக்சிஜன்"
+      },
+      {
+       "en": "helium",
+       "ta": "ஹீலியம்"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "Acid plus baking soda gives carbon dioxide.",
+      "ta": "அமிலம் + சமையல் சோடா = கார்பன் டை ஆக்சைடு."
+     }
+    },
+    {
+     "q": {
+      "en": "The fizzing stops when…",
+      "ta": "குமிழ்கள் நிற்பது…"
+     },
+     "options": [
+      {
+       "en": "one ingredient is used up",
+       "ta": "ஒரு மூலப்பொருள் தீரும்போது"
+      },
+      {
+       "en": "the phone gets tired",
+       "ta": "போன் களைப்படையும்போது"
+      },
+      {
+       "en": "it is night",
+       "ta": "இரவு வரும்போது"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "A reaction cannot go on without all its ingredients.",
+      "ta": "எல்லா மூலப்பொருள்களும் இல்லாமல் வினை தொடராது."
+     }
+    },
+    {
+     "q": {
+      "en": "How does the phone know the fizz rate?",
+      "ta": "போன் குமிழ் வேகத்தை எப்படி அறிகிறது?"
+     },
+     "options": [
+      {
+       "en": "from the loudness of the hiss",
+       "ta": "ஹிஸ் ஒலியின் உரத்தலிலிருந்து"
+      },
+      {
+       "en": "by touching the liquid",
+       "ta": "திரவத்தைத் தொடுவதால்"
+      },
+      {
+       "en": "by taste",
+       "ta": "சுவையால்"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "More bubbles make more high-pitched hiss.",
+      "ta": "அதிக குமிழ்கள் அதிக உயர் ஹிஸ் ஒலி தரும்."
+     }
+    }
+   ]
+  }
+ ]
+}
