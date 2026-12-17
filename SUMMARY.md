@@ -52,3 +52,16 @@ real bugs (the pulse peak resolution at high rates; the trail ring buffer being 
 
 `JAVA_HOME=$(mise where java@temurin-21.0.13+9.0.LTS) ANDROID_HOME=~/Android/Sdk pnpm apk` (debug) or `pnpm apk:release`
 (signed, key outside the repo). Tests: `pnpm --filter @vigyan/web test`. Perf: `scripts/perf-report.sh <id> 5`.
+
+
+## Update: second half of Round 2 (2026-12-17)
+
+- **13 experiments** now exist (added Speed Trap, Fizz Rate, Breathing, Reaction Builder, Leaf Lab, Triangle Angle Sum),
+  a home screen with four subject tiles, Guided Demo Mode (`?auto=1`, dev-flagged), per-experiment error boundaries.
+- **Verified:** 202 unit tests; typecheck clean; headless Chromium: all 13 play 9/9 phases in demo mode, scene self-check
+  clean, robustness suite (refused permission, missing sensor, camera taken away, background, rotation, back, rapid taps,
+  crash, offline) all pass; 4x-throttle desktop proxy; **real phone over USB**: scene self-check, sensor availability
+  (motion 50-60 Hz, camera 30 fps + torch, mic 48 kHz, compass plugin delivering), gfxinfo frame stats (PERF.md).
+- **Found on the real phone and fixed:** WebView rounds motion data to 0.1 units; now native full-precision motion.
+- **Not yet verified by hand on the phone:** real Speed Trap / Pulse / Magnet Hunt / Fizz / Leaf / Triangle measurements.
+- **APK:** release 12,783,037 bytes (v1.2.0 12,649,859: +133,178); debug 17,803,982.
