@@ -1,0 +1,253 @@
+{
+ "id": "dice",
+ "subject": "maths",
+ "level": 7,
+ "title": {
+  "en": "Dice Probability Lab",
+  "ta": "பகடை நிகழ்தகவு ஆய்வு"
+ },
+ "tags": [
+  "dice",
+  "probability",
+  "chance",
+  "random",
+  "outcome",
+  "statistics"
+ ],
+ "measure": "dice",
+ "scene": "dice",
+ "offline": true,
+ "formula": "P(face) = 1/6 ≈ 0.167 · experimental frequency → 1/6 as rolls grow",
+ "gates": [
+  {
+   "metric": "rolls",
+   "min": 30,
+   "message": {
+    "en": "Roll at least 30 times so the bars mean something.",
+    "ta": "கம்பிகள் பொருள் தர குறைந்தது 30 முறை உருட்டுங்கள்."
+   }
+  }
+ ],
+ "phases": [
+  {
+   "id": "learn",
+   "sensor": "none",
+   "ar": "dice",
+   "goal": {
+    "en": "Chance and probability",
+    "ta": "வாய்ப்பும் நிகழ்தகவும்"
+   },
+   "script": {
+    "en": "A fair die has six faces and each is equally likely, so the probability of any one face is one in six, about 0.167. But does a real run of rolls look that tidy? Let us find out.",
+    "ta": "நியாயமான பகடைக்கு ஆறு முகங்கள்; ஒவ்வொன்றுக்கும் சம வாய்ப்பு; எனவே ஏதேனும் ஒரு முகத்தின் நிகழ்தகவு ஆறில் ஒன்று, ஏறத்தாழ 0.167. ஆனால் உண்மையான உருட்டல்கள் அவ்வளவு சீராக இருக்குமா? பார்ப்போம்."
+   }
+  },
+  {
+   "id": "predict",
+   "sensor": "none",
+   "ar": "dice",
+   "goal": {
+    "en": "Guess before you roll",
+    "ta": "உருட்டும் முன் ஊகியுங்கள்"
+   },
+   "script": {
+    "en": "If you roll sixty times, about how many sixes will you get?",
+    "ta": "அறுபது முறை உருட்டினால் ஏறத்தாழ எத்தனை ஆறுகள் கிடைக்கும்?"
+   },
+   "ask": {
+    "kind": "choice",
+    "prompt": {
+     "en": "Sixes in 60 rolls:",
+     "ta": "60 உருட்டல்களில் ஆறுகள்:"
+    },
+    "right": 1,
+    "options": [
+     {
+      "en": "About 5",
+      "ta": "ஏறத்தாழ 5"
+     },
+     {
+      "en": "About 10",
+      "ta": "ஏறத்தாழ 10"
+     },
+     {
+      "en": "About 20",
+      "ta": "ஏறத்தாழ 20"
+     },
+     {
+      "en": "About 30",
+      "ta": "ஏறத்தாழ 30"
+     }
+    ]
+   }
+  },
+  {
+   "id": "setup",
+   "sensor": "motion",
+   "ar": "dice",
+   "goal": {
+    "en": "Set up: hold the phone like a dice cup",
+    "ta": "தயாரிப்பு: போனை பகடைக் கிண்ணம் போலப் பிடி"
+   },
+   "script": {
+    "en": "Hold your phone in one hand, firmly. A good shake, like rattling dice in a cup, rolls the virtual die. You can also tap the Roll button.",
+    "ta": "போனை ஒரு கையில் உறுதியாகப் பிடியுங்கள். கிண்ணத்தில் பகடையை குலுக்குவது போல நன்றாகக் குலுக்கினால் மெய்நிகர் பகடை உருளும். 'உருட்டு' பொத்தானையும் தட்டலாம்."
+   }
+  },
+  {
+   "id": "measure",
+   "sensor": "motion",
+   "ar": "dice",
+   "goal": {
+    "en": "Roll at least thirty times",
+    "ta": "குறைந்தது முப்பது முறை உருட்டு"
+   },
+   "script": {
+    "en": "Shake, stop, and watch the die tumble and land. Each roll adds to the bars. Roll at least thirty times, then press Stop.",
+    "ta": "குலுக்கி, நிறுத்தி, பகடை உருண்டு விழுவதைப் பாருங்கள். ஒவ்வொரு உருட்டலும் கம்பிகளில் சேரும். குறைந்தது முப்பது முறை உருட்டி, நிறுத்து அழுத்துங்கள்."
+   }
+  },
+  {
+   "id": "compare",
+   "sensor": "none",
+   "ar": "dice",
+   "goal": {
+    "en": "Your guess against the dice",
+    "ta": "உங்கள் ஊகமும் பகடையும்"
+   },
+   "script": {
+    "en": "The bars show how often each face came up. The line is the theory: one in six.",
+    "ta": "கம்பிகள் ஒவ்வொரு முகமும் எத்தனை முறை வந்தது எனக் காட்டுகின்றன. கோடு கோட்பாடு: ஆறில் ஒன்று."
+   }
+  },
+  {
+   "id": "analyse",
+   "sensor": "none",
+   "ar": "graph",
+   "goal": {
+    "en": "The law of large numbers",
+    "ta": "பெரிய எண்களின் விதி"
+   },
+   "script": {
+    "en": "This curve is the share of sixes after each roll. It jumps around at first, then settles near one sixth. More rolls, closer to the theory.",
+    "ta": "இந்த வளைவு ஒவ்வொரு உருட்டலுக்குப் பின் ஆறுகளின் பங்கு. தொடக்கத்தில் ஆடும், பிறகு ஆறில் ஒன்றுக்கு அருகே நிலைக்கும். அதிக உருட்டல், கோட்பாட்டுக்கு அருகில்."
+   }
+  },
+  {
+   "id": "explore",
+   "sensor": "motion",
+   "ar": "dice",
+   "goal": {
+    "en": "Roll a lot more",
+    "ta": "இன்னும் நிறைய உருட்டு"
+   },
+   "script": {
+    "en": "Try the fast roll to add fifty rolls at once, and watch the curve flatten and the bars even out.",
+    "ta": "ஒரே நேரத்தில் ஐம்பது உருட்டல் சேர்க்க விரைவு உருட்டலை முயலுங்கள்; வளைவு தட்டையாவதையும் கம்பிகள் சமமாவதையும் பாருங்கள்."
+   }
+  },
+  {
+   "id": "explain",
+   "sensor": "none",
+   "ar": "dice",
+   "goal": {
+    "en": "Why do the bars not match exactly?",
+    "ta": "கம்பிகள் ஏன் சரியாகப் பொருந்தவில்லை?"
+   },
+   "script": {
+    "en": "Probability says what is likely in the long run, not what happens in a few rolls. Every roll is independent: the die has no memory. Small samples wobble a lot; big samples settle. That is why scientists repeat experiments many times.",
+    "ta": "நிகழ்தகவு நீண்ட காலத்தில் எது சாத்தியம் என்று சொல்கிறது; சில உருட்டல்களில் என்ன நடக்கும் என்றல்ல. ஒவ்வொரு உருட்டலும் தனித்தது: பகடைக்கு நினைவு கிடையாது. சிறிய மாதிரிகள் அதிகம் ஆடும்; பெரியவை நிலைக்கும். அதனால்தான் அறிவியலாளர்கள் சோதனைகளை பலமுறை செய்கிறார்கள்."
+   }
+  },
+  {
+   "id": "quiz",
+   "sensor": "none",
+   "ar": "dice",
+   "goal": {
+    "en": "Quick quiz",
+    "ta": "சிறு வினாடி வினா"
+   },
+   "script": {
+    "en": "Three questions.",
+    "ta": "மூன்று கேள்விகள்."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "The probability of rolling a 4 on a fair die is…",
+      "ta": "நியாயமான பகடையில் 4 விழும் நிகழ்தகவு…"
+     },
+     "options": [
+      {
+       "en": "1/6",
+       "ta": "1/6"
+      },
+      {
+       "en": "1/4",
+       "ta": "1/4"
+      },
+      {
+       "en": "1/2",
+       "ta": "1/2"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "Six equally likely faces, one of them is a 4.",
+      "ta": "சம வாய்ப்புள்ள ஆறு முகங்கள், அதில் ஒன்று 4."
+     }
+    },
+    {
+     "q": {
+      "en": "You rolled five sixes in a row. The next roll is…",
+      "ta": "தொடர்ந்து ஐந்து ஆறுகள் விழுந்தன. அடுத்த உருட்டல்…"
+     },
+     "options": [
+      {
+       "en": "still 1/6 for a six",
+       "ta": "இன்னும் ஆறுக்கு 1/6"
+      },
+      {
+       "en": "less likely to be a six",
+       "ta": "ஆறு விழ வாய்ப்பு குறைவு"
+      },
+      {
+       "en": "certain to be a six",
+       "ta": "ஆறு உறுதி"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "Rolls are independent: the die does not remember.",
+      "ta": "உருட்டல்கள் தனித்தவை: பகடைக்கு நினைவில்லை."
+     }
+    },
+    {
+     "q": {
+      "en": "Which gives results closer to the theory?",
+      "ta": "எது கோட்பாட்டுக்கு நெருக்கமான முடிவு தரும்?"
+     },
+     "options": [
+      {
+       "en": "600 rolls",
+       "ta": "600 உருட்டல்"
+      },
+      {
+       "en": "6 rolls",
+       "ta": "6 உருட்டல்"
+      },
+      {
+       "en": "They are the same",
+       "ta": "இரண்டும் சமம்"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "More trials make the share settle near the true probability.",
+      "ta": "அதிக முயற்சிகள் பங்கை உண்மை நிகழ்தகவுக்கு அருகில் நிலைக்கச் செய்கின்றன."
+     }
+    }
+   ]
+  }
+ ]
+}
