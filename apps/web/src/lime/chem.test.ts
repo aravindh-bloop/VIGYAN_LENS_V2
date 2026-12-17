@@ -8,11 +8,11 @@ describe('formulas and balance', () => {
     expect(atoms('Ca(HCO3)2')).toEqual({ Ca: 1, H: 2, C: 2, O: 6 });
     expect(atoms('CaCO3')).toEqual({ Ca: 1, C: 1, O: 3 });
   });
-  it('both equations are balanced, and an unbalanced one is caught', () => {
+  it('all four equations (the two reactions, the fizz, respiration) are balanced, and an unbalanced one is caught', () => {
     for (const e of EQUATIONS) expect(isBalanced(e)).toBe(true);
     expect(isBalanced({ ...EQUATIONS[0]!, products: [{ coef: 2, formula: 'CaCO3' }, { coef: 1, formula: 'H2O' }] })).toBe(false);
   });
-  it('shows subscripts', () => { expect(pretty('Ca(HCO3)2')).toBe('Ca(HCO₃)₂'); expect(show(EQUATIONS[0]!)).toBe('CO₂ + Ca(OH)₂ → CaCO₃ + H₂O'); });
+  it('shows subscripts', () => { expect(pretty('Ca(HCO3)2')).toBe('Ca(HCO₃)₂'); expect(show(EQUATIONS[0]!)).toBe('CO₂ + Ca(OH)₂ → CaCO₃ + H₂O'); expect(show(EQUATIONS[3]!)).toBe('C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O'); });
   it('rejects a bad formula', () => { expect(() => atoms('Ca-OH')).toThrow(); });
 });
 

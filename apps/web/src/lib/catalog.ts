@@ -24,6 +24,9 @@ export type Subject = {
 };
 
 export const PENDULUM_CHAPTER = 'simple-pendulum';
+export const LIME_CHAPTER = 'chem-lime-water';
+/** Where a chapter's screen lives. */
+export const chapterPath = (id: string) => `/chapter/${id}`;
 
 export const SUBJECTS: Subject[] = [
   {
@@ -44,6 +47,7 @@ export const SUBJECTS: Subject[] = [
     id: 'chemistry', name: 'Chemistry', tamil: 'வேதியியல்', color: '#58a6ff', icon: 'shapes',
     books: ['#1f6feb', '#388bfd', '#58a6ff', '#1158c7', '#79c0ff'],
     chapters: [
+      { id: LIME_CHAPTER, title: 'Chemical Reactions: The Lime Water Lab', practical: 'Blow into virtual lime water: it turns milky, then clears', sensor: 'microphone', active: true },
       { id: 'matter', title: 'Matter in Our Surroundings', practical: 'Time how fast ice melts', sensor: 'camera' },
       { id: 'acids', title: 'Acids, Bases and Salts', practical: 'Read a turmeric indicator\'s colour', sensor: 'camera' },
       { id: 'reactions', title: 'Chemical Reactions and Equations', practical: 'Track gas bubbles with the camera', sensor: 'camera' },

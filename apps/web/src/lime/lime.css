@@ -1,0 +1,13 @@
+/* The Lime Water Lab: only what the shared cartoon style does not already have. */
+.lime-hero .glass { fill: rgba(255,255,255,0.55); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+.lime-hero .milk { fill: #f4f1ea; stroke: none; animation: milk 4s ease-in-out infinite alternate; }
+.lime-hero .straw { stroke: var(--coral); stroke-width: 6; stroke-linecap: round; }
+.lime-hero .bub { fill: #fff; stroke: var(--ink); stroke-width: 2.5; animation: rise 2.4s ease-in infinite; } .lime-hero .b2 { animation-delay: 0.8s; } .lime-hero .b3 { animation-delay: 1.5s; }
+@keyframes rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-42px); opacity: 0; } }
+@keyframes milk { from { opacity: 0.25; } to { opacity: 1; } }
+.lime-thumb { width: 84px; height: 112px; border-radius: 12px; border: 2.5px solid var(--ink); background: linear-gradient(180deg, #e3f6ff 55%, #f4f1ea 55%); position: relative; overflow: hidden; }
+.lime-thumb i { position: absolute; bottom: 8px; width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid var(--ink); background: #fff; animation: rise 2.4s ease-in infinite; } .lime-thumb i:nth-child(1) { left: 12px; } .lime-thumb i:nth-child(2) { left: 34px; animation-delay: .8s; } .lime-thumb i:nth-child(3) { left: 56px; animation-delay: 1.5s; }
+.eq-card { grid-column: 1 / -1; display: grid; gap: 10px; }
+.eq { padding: 10px 12px; border-radius: 16px; border: 3px solid var(--ink); background: var(--cream); display: grid; gap: 2px; position: relative; }
+.eq b { font: 700 20px/1.3 "Noto Serif", Georgia, serif; } .eq small { color: var(--muted); } .eq em { font-style: normal; font-weight: 700; color: var(--grass-deep); font-size: 13px; }
+.eq-n { position: absolute; right: 10px; top: 8px; width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--sun); display: grid; place-items: center; font-weight: 700; font-size: 13px; }

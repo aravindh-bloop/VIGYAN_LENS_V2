@@ -16,6 +16,9 @@ import { LessonView } from './views/LessonView';
 import { ScanView } from './views/ScanView';
 import { SettingsView } from './views/SettingsView';
 
+const LimeChapterView = lazy(() => import('./lime/LimeChapterView').then((m) => ({ default: m.LimeChapterView })));
+const LimeLearnView = lazy(() => import('./lime/LimeLearnView').then((m) => ({ default: m.LimeLearnView })));
+const LIME_ID = 'chem-lime-water';
 const LabView = lazy(() => import('./views/LabView').then((m) => ({ default: m.LabView })));
 const WorldView = lazy(() => import('./world/WorldView').then((m) => ({ default: m.WorldView })));
 const ExploreView = lazy(() => import('./chapter/ExploreView').then((m) => ({ default: m.ExploreView })));
@@ -51,7 +54,7 @@ export function App() {
 
   // A lesson opened by its address: ask the server, and if that fails open it from what the phone kept.
   useEffect(() => {
-    if (route.name !== 'lesson' || route.id === 'new' || route.id === lesson.id || lesson.phase === 'reading') return;
+    if (route.name !== 'lesson' || route.id === LIME_ID || route.id === 'new' || route.id === lesson.id || lesson.phase === 'reading') return;
     const { id } = route;
     getLesson(id).then(lesson.load).catch((e) => {
       const builtIn = id === chapterLessonId();
@@ -92,10 +95,10 @@ export function App() {
     switch (route.name) {
       case 'scan': return <ScanView onCapture={(c) => fromPicture(c, 'photo')} onBack={() => navigate('/')} />;
       case 'settings': return <SettingsView onBack={() => navigate('/')} />;
-      case 'lesson': return <LessonView onBack={goHome} onRetry={() => { lesson.reset(); navigate('/scan'); }} />;
+      case 'lesson': if (route.id === LIME_ID) return <LimeLearnView />; return <LessonView onBack={goHome} onRetry={() => { lesson.reset(); navigate('/scan'); }} />;
       case 'lab': return <LabView lessonId={route.id} />;
       case 'record': return <RecordView lessonId={route.id} />;
-      case 'chapter': return <ChapterView />;
+      case 'chapter': return route.id === LIME_ID ? <LimeChapterView /> : <ChapterView />;
       case 'explore': return <ExploreView />;
       case 'world': return <WorldView />;
       default: return <LibraryView onScan={() => navigate('/scan')} onCapture={fromPicture} onConcept={fromWords} />;

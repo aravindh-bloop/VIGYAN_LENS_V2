@@ -38,7 +38,21 @@ export const EQ_CLEAR: Equation = {
   products: [{ coef: 1, formula: 'Ca(HCO3)2' }],
   note: { en: 'More carbon dioxide turns the milk into calcium hydrogencarbonate, which dissolves: the water clears', ta: 'மேலும் கார்பன் டை ஆக்சைடு பாலை கால்சியம் ஹைட்ரஜன்கார்பனேட்டாக மாற்றுகிறது; அது கரைவதால் நீர் தெளிவாகிறது' },
 };
-export const EQUATIONS = [EQ_FORM, EQ_CLEAR];
+/** The control test's gas: vinegar (ethanoic acid) on baking soda. */
+export const EQ_SODA: Equation = {
+  id: 'soda',
+  reactants: [{ coef: 1, formula: 'NaHCO3' }, { coef: 1, formula: 'CH3COOH' }],
+  products: [{ coef: 1, formula: 'CH3COONa' }, { coef: 1, formula: 'H2O' }, { coef: 1, formula: 'CO2' }],
+  note: { en: 'Baking soda + vinegar → sodium ethanoate + water + carbon dioxide (the fizz)', ta: 'சமையல் சோடா + வினிகர் → சோடியம் எத்தனோயேட் + நீர் + கார்பன் டை ஆக்சைடு (நுரை)' },
+};
+/** Respiration, in the Explain stage. */
+export const EQ_RESP: Equation = {
+  id: 'resp',
+  reactants: [{ coef: 1, formula: 'C6H12O6' }, { coef: 6, formula: 'O2' }],
+  products: [{ coef: 6, formula: 'CO2' }, { coef: 6, formula: 'H2O' }],
+  note: { en: 'Glucose + oxygen → carbon dioxide + water (+ energy)', ta: 'குளுக்கோஸ் + ஆக்ஸிஜன் → கார்பன் டை ஆக்சைடு + நீர் (+ ஆற்றல்)' },
+};
+export const EQUATIONS = [EQ_FORM, EQ_CLEAR, EQ_SODA, EQ_RESP];
 
 const SUB = '₀₁₂₃₄₅₆₇₈₉';
 /** "Ca(HCO3)2" → "Ca(HCO₃)₂" for display. */

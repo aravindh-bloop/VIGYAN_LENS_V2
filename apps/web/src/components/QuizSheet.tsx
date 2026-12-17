@@ -8,7 +8,7 @@ import { getLanguage } from '../lib/prefs';
 import { GeminiSpark } from './GeminiSpark';
 import { Icon } from './Icon';
 
-type Props = { lessonId: string; onClose: () => void; onDone?: (score: number, total: number) => void };
+type Props = { lessonId: string; onClose: () => void; onDone?: (score: number, total: number) => void; /** a quiz written in advance (a built-in chapter): nothing is fetched */ preset?: Quiz };
 type Shown = { q: string; why: string; options: string[]; answer: number };
 
 /** The options in a new order for each attempt (a small seeded shuffle), so the right one is not always where the AI put it. */
@@ -39,12 +39,13 @@ function step(run: Run, act: Act): Run {
 const verdictFor = (share: number) =>
   share === 1 ? 'Every one right!' : share >= 0.75 ? 'Nearly all of it.' : share >= 0.5 ? 'Good start. Look at the page one more time.' : 'Look at the page again, then try once more.';
 
-export function QuizSheet({ lessonId, onClose, onDone }: Props) {
-  const [quiz, setQuiz] = useState<Quiz | null>(null);
+export function QuizSheet({ lessonId, onClose, onDone, preset }: Props) {
+  const [quiz, setQuiz] = useState<Quiz | null>(preset ?? null);
   const [error, setError] = useState('');
   const [run, act] = useReducer(step, undefined, fresh);
 
   useEffect(() => {
+    if (preset) { setQuiz(preset); return; }
     let gone = false;
     getQuiz(lessonId).then((q) => { if (!gone) setQuiz(q); }).catch((e) => {
       if (gone) return;
@@ -52,7 +53,7 @@ export function QuizSheet({ lessonId, onClose, onDone }: Props) {
       if (lessonId === chapterLessonId()) setQuiz(chapterQuiz(getLanguage())); else setError(String(e?.message ?? e));
     });
     return () => { gone = true; };
-  }, [lessonId]);
+  }, [lessonId, preset]);
 
   const questions = useMemo(() => (quiz ? reorder(quiz, run.attempt) : []), [quiz, run.attempt]);
   const total = questions.length;

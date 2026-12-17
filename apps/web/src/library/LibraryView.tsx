@@ -2,7 +2,7 @@
 // a subject's bookcase. Above it: bring any textbook (scan, PDF, or type a concept). Below: the subject in front of you
 // and, once started, where you left off.
 import { useEffect, useRef, useState } from 'react';
-import { SUBJECTS, PENDULUM_CHAPTER, type Subject } from '../lib/catalog';
+import { SUBJECTS, PENDULUM_CHAPTER, chapterPath, type Subject } from '../lib/catalog';
 import { Icon } from '../components/Icon';
 import { SubjectSheet } from './SubjectSheet';
 import { AddSheet } from './AddSheet';
@@ -86,7 +86,7 @@ export function LibraryView({ onScan, onCapture, onConcept }: Props) {
             <button className="shelf-name" onClick={() => { tap(); setOpen(sub); }} style={{ ['--c' as any]: sub.color }}>
               <small>{sub.tamil}</small>
               <b>{sub.name}</b>
-              <span className={`pill ${sub.spotlight ? 'live' : ''}`}>{sub.spotlight ? '★ Lab ready · tap to open' : `${sub.chapters.length} chapters · coming soon`}</span>
+              <span className={`pill ${sub.chapters.some((c) => c.active) ? 'live' : ''}`}>{sub.chapters.some((c) => c.active) ? '★ Lab ready · tap to open' : `${sub.chapters.length} chapters · coming soon`}</span>
             </button>
             <button className="glass-icon big" onClick={() => { tap(); scene.current?.turn(1); }} aria-label="Next subject"><Icon name="next" /></button>
           </div>
@@ -96,7 +96,7 @@ export function LibraryView({ onScan, onCapture, onConcept }: Props) {
         </section>
       )}
 
-      {open && <SubjectSheet subject={open} onClose={() => setOpen(null)} onChapter={() => { setOpen(null); navigate(`/chapter/${PENDULUM_CHAPTER}`); }} />}
+      {open && <SubjectSheet subject={open} onClose={() => setOpen(null)} onChapter={(id) => { setOpen(null); navigate(chapterPath(id)); }} />}
       {add && <AddSheet onClose={() => setAdd(false)} onScan={() => { setAdd(false); onScan(); }} onCapture={(r, s) => { setAdd(false); onCapture(r, s); }} onConcept={(t) => { setAdd(false); onConcept(t); }} />}
     </main>
   );
