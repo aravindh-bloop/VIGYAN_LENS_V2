@@ -24,7 +24,7 @@ export class PulseScene implements ArScene {
   private kit!: Kit; private heart = new THREE.Group();
   private red = new Particles(120, NEON.coral, 0.05); private blue = new Particles(120, NEON.blue, 0.05);
   private wave!: LivePlot; private trials!: LivePlot;
-  private ring = makeRing(1, NEON.coral); private ripple = 1; private phase = 0; private bpm = 72; private lastBeat = -1; private shown = '';
+  private ring = makeRing(1, NEON.coral); private ripple = 1; private lastTrace: number[] | undefined; private phase = 0; private bpm = 72; private lastBeat = -1; private shown = '';
 
   mount(kit: Kit) {
     this.kit = kit;
@@ -69,12 +69,13 @@ export class PulseScene implements ArScene {
     const a = this.red.step(dt), c = this.blue.step(dt);
     if (this.ripple < 1) { this.ripple = Math.min(1, this.ripple + dt / 0.7); this.ring.position.copy(this.heart.position); this.ring.scale.setScalar((1.3 + 2.4 * this.ripple) * this.heart.scale.x); (this.ring.material as THREE.LineBasicMaterial).opacity = 0.7 * (1 - this.ripple); }
     else if (this.ring.visible && (this.ring.material as THREE.LineBasicMaterial).opacity !== 0) (this.ring.material as THREE.LineBasicMaterial).opacity = 0;
-    if (this.wave.mesh.visible && m.trace?.length) {
+    if (this.wave.mesh.visible && m.trace?.length && m.trace !== this.lastTrace) { // only when a new trace arrived (about once a second), not every frame
+      this.lastTrace = m.trace;
       const t = m.trace, mx = Math.max(1e-6, ...t.map(Math.abs));
       this.wave.setSeries('w', { points: t.map((v, k) => ({ x: k, y: v / mx })), color: NEON.coral });
       this.wave.setRange({ xMax: Math.max(300, t.length) });
-      this.wave.tick(performance.now());
     }
+    if (this.wave.mesh.visible) this.wave.tick(performance.now());
     if (this.trials.mesh.visible) {
       const pts = m.trials.map((t, k) => ({ x: k + 1, y: t.bpm! }));
       this.trials.setSeries('t', { points: pts, color: NEON.coral, dots: true });

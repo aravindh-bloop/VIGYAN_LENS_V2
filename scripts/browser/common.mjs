@@ -8,12 +8,12 @@ export const { chromium } = require('playwright-core');
 export const BASE = process.env.BASE ?? 'http://127.0.0.1:4173';
 export const EXPERIMENTS = ['pendulum', 'magnet', 'ph', 'pulse', 'clinometer', 'dice', 'sound', 'speedtrap', 'fizz', 'breathing', 'reactions', 'leaf', 'anglesum'];
 
-export async function launch({ throttle = 1, width = 390, height = 800 } = {}) {
+export async function launch({ throttle = 1, width = 390, height = 800, grant = true } = {}) {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium', headless: true,
-    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--js-flags=--expose-gc', '--autoplay-policy=no-user-gesture-required'],
+    args: ['--use-fake-device-for-media-stream', ...(grant ? ['--use-fake-ui-for-media-stream'] : []), '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--js-flags=--expose-gc', '--autoplay-policy=no-user-gesture-required'],
   });
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, permissions: ['camera', 'microphone'] });
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, permissions: grant ? ['camera', 'microphone'] : [] });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   if (throttle > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });

@@ -60,6 +60,7 @@ export function Runner({ id }: { id: string }) {
 }
 
 function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule }) {
+  if ((window as unknown as { __vigyanCrash?: boolean }).__vigyanCrash) throw new Error('self-test crash'); // lets the browser checks prove the error boundary works
   const [lang, setLang] = useState<Lang>(getLanguage());
   const [prog, setProg] = useState<Progress>(() => loadProgress(spec.id));
   const [phaseIdx, setPhaseIdx] = useState(() => Math.min(prog.phase, PHASES.length - 1));

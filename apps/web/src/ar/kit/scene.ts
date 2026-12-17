@@ -66,11 +66,11 @@ export class Stage {
   /** for the dev HUD and the self-check: fps, ms per frame, and the time the scene's own update took */
   stats = { fps: 0, frameMs: 0, updateMs: 0, updateSamples: [] as number[], frameSamples: [] as number[] };
   /** live stages and running render loops in the whole page (the leak test checks these return to zero) */
-  static live = 0; static looping = 0; static current: Stage | null = null; static lastDispose: { geometries: number; textures: number } | null = null;
+  static live = 0; static looping = 0; static current: Stage | null = null; static lastCtorMs = 0; static lastDispose: { geometries: number; textures: number } | null = null;
   private fpsAt = 0;
 
   constructor(private el: HTMLElement, private sceneImpl: ArScene, input: SceneInput) {
-    this.input = input; Stage.live++; Stage.current = this;
+    const c0 = performance.now(); this.input = input; Stage.live++; Stage.current = this;
     this.renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'low-power' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setClearColor(BG, 1);
@@ -95,6 +95,7 @@ export class Stage {
     });
     this.mounted = true;
     this.invalidate();
+    Stage.lastCtorMs = performance.now() - c0;
   }
 
   private resize() {

@@ -166,3 +166,39 @@ The nine phases every experiment walks, keeping the pendulum's names and order:
 5. The existing pendulum chapter, its tutor and its AR stay as they are. The engine's pendulum is added beside it and
    reuses `physics/period.ts`.
 6. Server: one new route, `/api/plan-experiment`, returning spec-shaped JSON for a scanned chapter. Same two keys.
+
+## Round 2, part 2: what the engine looks like now
+
+```mermaid
+flowchart TB
+  Home[HomeView: 4 subject tiles, experiment cards] -->|/lab/id| Runner
+  Runner -->|lazy import| Reg[registry: specs + modules by id]
+  Reg --> Spec[spec.json: 9 phases, EN + TA, gates, quiz]
+  Reg --> Mod[module: measurer + scene]
+  Runner --> Sens[SensorService: motion, compass, mic, camera, torch]
+  Runner --> Stage[AR Stage: 30 fps cap, render on demand]
+  Mod -->|createMeasurer| Meas[Measurer: pure maths in measure.ts]
+  Mod -->|createScene| Scene[ArScene: mount / update / dispose]
+  Sens -->|frames, samples| Meas --> Runner
+  Runner -->|MeasureState| Stage --> Scene
+  Scene --> Kit[AR kit: trail, arrow, plot, beaker, particles, arc, labels]
+  Runner -. optional, online only .-> Srv[server: /api/experiments/ask, /plan]
+  Plan[planner.ts] -->|tags match: no network| Reg
+  Plan -->|else one call| Srv
+  Auto[autoplay.ts: Guided Demo Mode] -. clicks the real buttons .-> Runner
+```
+
+**The thirteen experiments** (`src/experiments/<subject>/<id>/`): physics: pendulum, magnet, sound, speedtrap · chemistry: ph,
+fizz, reactions · biology: pulse, breathing, leaf · maths: clinometer, dice, anglesum. Each folder is `spec.json` (content),
+`measure.ts` (pure maths, unit-tested with simulated signals), `scene.ts` (AR), `index.ts` (the measurer that connects a
+sensor to the maths, and its demo-mode simulator). `experiments/generic` runs the planned (non built-in) ones.
+
+**Lifecycle rules, enforced in one place each:** sensors start with their first listener, stop with the last, only the
+current phase's channel may run, everything stops when the app is hidden and when the experiment closes
+(`sensors/service.ts`); the AR stage draws at most 30 fps, only while something moves, never while hidden, and disposes
+everything (`ar/kit/scene.ts`); a sensor that is refused, taken away, missing or silent raises a *trouble* with a way out
+(demo mode), and a failing experiment is caught by its own error boundary (`engine/Boundary.tsx`).
+
+**How it is checked without a phone:** unit tests with simulated signals; `scripts/browser/*` run the production build in
+headless Chromium (Guided Demo Mode end to end, scene self-check, open/close leak test, desktop performance proxy at 4x CPU
+slowdown). See PERF.md for what each does and does not prove.

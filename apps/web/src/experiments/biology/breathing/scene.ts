@@ -7,7 +7,7 @@ import { LivePlot } from '../../../ar/kit/plot';
 
 export class BreathingScene implements ArScene {
   private kit!: Kit; private grp = new THREE.Group(); private left!: THREE.Mesh; private right!: THREE.Mesh; private dia!: THREE.Mesh; private plot!: LivePlot;
-  private b = 0; private t = 0; private shown = ''; private lastPhase = '';
+  private lastTrace: number[] | undefined; private b = 0; private t = 0; private shown = ''; private lastPhase = '';
   mount(kit: Kit) {
     this.kit = kit;
     const lobe = () => { const g = new THREE.SphereGeometry(1, 20, 14), m = new THREE.Mesh(g, neon('#be185d', { transparent: true, opacity: 0.55 })); m.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: NEON.coral, wireframe: true, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }))); return m; };
@@ -26,8 +26,10 @@ export class BreathingScene implements ArScene {
     if (i.phase !== this.shown) { this.shown = i.phase; L.hideAll(); this.grp.visible = i.phase === 'lungs'; this.plot.mesh.visible = i.phase === 'graph'; this.grp.scale.setScalar(Math.min(1.1, v.h * 0.15)); this.grp.position.y = -0.2; }
     const last = m.trials[m.trials.length - 1];
     if (this.plot.mesh.visible) {
-      const sig = m.trace ?? [], pts = sig.map((y, k) => ({ x: k / 10, y }));
-      this.plot.setRange({ xMax: Math.max(30, pts.length / 10) }); this.plot.setSeries('b', { points: pts, color: NEON.coral });
+      if (m.trace !== this.lastTrace) { // rebuild the curve only when a new trace arrived
+        this.lastTrace = m.trace; const sig = m.trace ?? [], pts = sig.map((y, k) => ({ x: k / 10, y }));
+        this.plot.setRange({ xMax: Math.max(30, pts.length / 10) }); this.plot.setSeries('b', { points: pts, color: NEON.coral });
+      }
       this.plot.tick(performance.now());
       if (last) L.set('r', `${last.bpm!.toFixed(0)} breaths a minute · ${last.breaths} counted`, { x: 0, y: v.h * 0.42, z: 0 }, 'lime');
       return false;

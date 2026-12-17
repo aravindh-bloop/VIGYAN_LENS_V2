@@ -2,7 +2,7 @@
 // PDF, or typed words). Everything here is text, CSS and one small icon set: no images, no 3D, so it appears at once.
 import { useState } from 'react';
 import './home.css';
-import { LISTINGS, listingsFor, type Listing } from './registry';
+import { LISTINGS, listingsFor, prefetch, type Listing } from './registry';
 import { SUBJECTS as SHELVES } from '../lib/catalog';
 import { AddSheet } from '../library/AddSheet';
 import { Icon } from '../components/Icon';
@@ -59,7 +59,7 @@ export function HomeView({ onScan, onCapture, onConcept }: Props) {
           const sn = SENSOR[l.sensor] ?? SENSOR.none!;
           return (
             <div className="xcard" key={l.id}>
-              <button className="xcard-main" onClick={() => open(l)}>
+              <button className="xcard-main" data-id={l.id} onPointerDown={() => prefetch(l.id)} onClick={() => open(l)}>
                 <span className="xcard-ic"><Icon name={sn.icon} size={22} /></span>
                 <span className="xcard-t"><b>{l.title[lang]}</b><small>{l.blurb[lang]}</small>
                   <span className="xcard-chips"><i>{T.cls[lang]} {l.level}</i><i><Icon name={sn.icon} size={12} /> {sn[lang]}</i><i className="ok">✓ {T.offline[lang]}</i><i>~{l.minutes} {T.min[lang]}</i></span>

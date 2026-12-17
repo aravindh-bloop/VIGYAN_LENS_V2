@@ -42,6 +42,9 @@ export async function openExperiment(id: string): Promise<Loaded> {
   return { spec, module: mod.default };
 }
 
+/** Fetch the experiment screen, and this experiment's code and spec, as a finger goes down on its card (nothing is fetched
+ *  before that, so the home screen stays light). Errors are ignored: opening it will report them. */
+export const prefetch = (id: string) => { void import('./Runner'); void openExperiment(id).catch(() => {}); };
 export const listing = (id: string) => LISTINGS.find((l) => l.id === id);
 export const listingsFor = (subject: SubjectId) => LISTINGS.filter((l) => l.subject === subject);
 
