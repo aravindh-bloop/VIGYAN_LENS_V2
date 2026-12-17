@@ -24,7 +24,7 @@
 | Runner screen (loaded with the first experiment) | 26.5 kB (gzip 9.5 kB) + 3.7 kB CSS |
 | Shared AR kit pieces (plot, particles, trail) and signal helpers | 2.1 + 1.8 + 1.2 + 1.9 kB |
 | Main bundle | 264 kB (gzip 83 kB); three.js is a separate chunk that was already there |
-| Unit tests | 123 passing (27 existing pendulum tests + 96 new), about 0.3 s |
+| Unit tests | 130 passing (27 existing pendulum tests + 103 new), about 0.3 s |
 
 ## Sensor and render caps (in code)
 
@@ -34,7 +34,7 @@ pixel ratio ≤ 1.5 · wake lock only while an experiment is open · all sensors
 ## To fill on a phone (5-minute sessions)
 
 Open the experiment, start measuring, then on the laptop: `scripts/perf-report.sh <id> 5`
-(`pendulum`, `magnet`, `ph`, `pulse`, `clinometer`, `dice`). The script saves the raw `dumpsys` output under `perf/`
+(`pendulum`, `magnet`, `ph`, `pulse`, `clinometer`, `dice`, `sound`). The script saves the raw `dumpsys` output under `perf/`
 (git-ignored) and prints the summary to paste here. For fps / frame ms / JS heap, add `?hud` to the address in a browser, or in the app tap the experiment's title five times quickly (tap five times
 again to hide it); the readout appears on the AR stage.
 
@@ -46,5 +46,6 @@ again to hide it); the readout appears on the AR stage.
 | pulse | | | | | | | | |
 | clinometer | | | | | | | | |
 | dice | | | | | | | | |
+| sound | | | | | | | | |
 
 Device: ________  Android: ____  Build: ________  Screen brightness: ____  Date: ______

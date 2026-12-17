@@ -1,0 +1,258 @@
+{
+ "id": "sound",
+ "subject": "physics",
+ "level": 7,
+ "title": {
+  "en": "Sound Lab",
+  "ta": "ஒலி ஆய்வு"
+ },
+ "tags": [
+  "sound",
+  "pitch",
+  "frequency",
+  "vibration",
+  "hertz",
+  "wave",
+  "note"
+ ],
+ "measure": "sound",
+ "scene": "sound",
+ "offline": true,
+ "formula": "pitch ↔ frequency (Hz) · octave = ×2",
+ "gates": [
+  {
+   "metric": "steady",
+   "min": 10,
+   "message": {
+    "en": "No steady note was heard. Hum one note for about a second, closer to the phone.",
+    "ta": "நிலையான ஸ்வரம் கேட்கவில்லை. ஒரு விநாடி ஒரே ஸ்வரத்தை, போனுக்கு அருகில் முனுமுனுங்கள்."
+   }
+  },
+  {
+   "metric": "snr_db",
+   "min": 10,
+   "message": {
+    "en": "It is too noisy, or the sound was too quiet. Find a quieter place or hum louder.",
+    "ta": "மிக இரைச்சல், அல்லது ஒலி மிகக் குறைவு. அமைதியான இடத்துக்கு செல்லுங்கள் அல்லது சத்தமாக முனுமுனுங்கள்."
+   }
+  }
+ ],
+ "phases": [
+  {
+   "id": "learn",
+   "sensor": "none",
+   "ar": "sound",
+   "goal": {
+    "en": "Sound is a wave",
+    "ta": "ஒலி ஒரு அலை"
+   },
+   "script": {
+    "en": "Sound is a vibration in the air. How fast it vibrates is its frequency, in hertz, and we hear frequency as pitch. A high note vibrates fast, a low note vibrates slowly. Your phone's microphone can count the vibrations.",
+    "ta": "ஒலி காற்றின் அதிர்வு. எவ்வளவு வேகமாக அதிர்கிறது என்பது அதிர்வெண் (ஹெர்ட்ஸ்); அதையே சுருதியாகக் கேட்கிறோம். உயர்ந்த ஸ்வரம் வேகமாக அதிரும், தாழ்ந்த ஸ்வரம் மெதுவாக. உங்கள் போன் மைக் அதிர்வுகளை எண்ணும்."
+   }
+  },
+  {
+   "id": "predict",
+   "sensor": "none",
+   "ar": "sound",
+   "goal": {
+    "en": "Guess before you hum",
+    "ta": "முனுமுனுக்கும் முன் ஊகியுங்கள்"
+   },
+   "script": {
+    "en": "If you hum a higher note, what happens to the frequency?",
+    "ta": "உயர்ந்த ஸ்வரத்தை முனுமுனுத்தால் அதிர்வெண் என்ன ஆகும்?"
+   },
+   "ask": {
+    "kind": "choice",
+    "prompt": {
+     "en": "A higher note has…",
+     "ta": "உயர்ந்த ஸ்வரத்துக்கு…"
+    },
+    "right": 0,
+    "options": [
+     {
+      "en": "a higher frequency",
+      "ta": "அதிக அதிர்வெண்"
+     },
+     {
+      "en": "a lower frequency",
+      "ta": "குறைந்த அதிர்வெண்"
+     },
+     {
+      "en": "the same frequency",
+      "ta": "அதே அதிர்வெண்"
+     }
+    ]
+   }
+  },
+  {
+   "id": "setup",
+   "sensor": "mic",
+   "ar": "sound",
+   "goal": {
+    "en": "Set up: a quiet place",
+    "ta": "தயாரிப்பு: அமைதியான இடம்"
+   },
+   "script": {
+    "en": "Find a quiet spot and hold the phone about a hand away from your mouth. The app first listens for one second to learn how noisy the room is. Then hum a steady note.",
+    "ta": "அமைதியான இடத்தைத் தேடி, போனை வாயிலிருந்து ஒரு கை தூரத்தில் பிடியுங்கள். முதலில் அறை எவ்வளவு இரைச்சல் என்று ஒரு விநாடி கேட்கும். பிறகு ஒரே ஸ்வரத்தை முனுமுனுங்கள்."
+   }
+  },
+  {
+   "id": "measure",
+   "sensor": "mic",
+   "ar": "sound",
+   "goal": {
+    "en": "Hum a steady note",
+    "ta": "ஒரே ஸ்வரத்தை முனுமுனு"
+   },
+   "script": {
+    "en": "Press Start, stay quiet for a second, then hum one note and hold it. Watch the bars: the tallest bar is your pitch. Do two different notes, a low one and a high one. A whistle or a tapped glass also works.",
+    "ta": "தொடங்கு அழுத்தி, ஒரு விநாடி அமைதியாக இருந்து, ஒரு ஸ்வரத்தை முனுமுனுத்து நிறுத்தாமல் வையுங்கள். கம்பிகளைப் பாருங்கள்: உயரமான கம்பி உங்கள் சுருதி. ஒரு தாழ்ந்த, ஒரு உயர்ந்த என இரண்டு ஸ்வரங்கள் செய்யுங்கள். விசில் அல்லது கண்ணாடியைத் தட்டுவதும் வேலை செய்யும்."
+   }
+  },
+  {
+   "id": "compare",
+   "sensor": "none",
+   "ar": "sound",
+   "goal": {
+    "en": "Your guess against the sound",
+    "ta": "உங்கள் ஊகமும் ஒலியும்"
+   },
+   "script": {
+    "en": "The wave on screen wiggles at your pitch: more wiggles means a higher frequency, and a bigger wave means a louder sound.",
+    "ta": "திரையில் அலை உங்கள் சுருதியில் ஆடுகிறது: அதிக ஆட்டம் என்றால் அதிக அதிர்வெண்; பெரிய அலை என்றால் அதிக சத்தம்."
+   }
+  },
+  {
+   "id": "analyse",
+   "sensor": "none",
+   "ar": "sound",
+   "goal": {
+    "en": "Compare your notes",
+    "ta": "உங்கள் ஸ்வரங்களை ஒப்பிடு"
+   },
+   "script": {
+    "en": "Here are your notes. An octave up is exactly double the frequency.",
+    "ta": "உங்கள் ஸ்வரங்கள் இங்கே. ஓர் அட்டவ் மேலே என்பது சரியாக இரு மடங்கு அதிர்வெண்."
+   }
+  },
+  {
+   "id": "explore",
+   "sensor": "mic",
+   "ar": "sound",
+   "goal": {
+    "en": "Tap a glass",
+    "ta": "கண்ணாடியைத் தட்டு"
+   },
+   "script": {
+    "en": "Tap a drinking glass with a spoon and measure it. Add water and tap again: more water, lower pitch. Why?",
+    "ta": "ஒரு குவளையை கரண்டியால் தட்டி அளவிடுங்கள். நீர் ஊற்றி மீண்டும் தட்டுங்கள்: அதிக நீர், தாழ்ந்த சுருதி. ஏன்?"
+   }
+  },
+  {
+   "id": "explain",
+   "sensor": "none",
+   "ar": "sound",
+   "goal": {
+    "en": "Why does pitch change?",
+    "ta": "சுருதி ஏன் மாறுகிறது?"
+   },
+   "script": {
+    "en": "Your vocal cords, a string or a glass vibrate at a rate set by their size and tightness. Short, tight things vibrate fast and sound high. Water makes the glass heavier, so it vibrates more slowly. The phone finds the loudest frequency in the sound using a Fourier transform.",
+    "ta": "குரல் நாண்கள், நரம்பு, குவளை ஆகியவை அவற்றின் அளவு, இறுக்கத்தைப் பொறுத்த வேகத்தில் அதிர்கின்றன. குட்டையான இறுக்கமான பொருள் வேகமாக அதிர்ந்து உயர்ந்த ஒலி தரும். நீர் குவளையை கனமாக்குவதால் மெதுவாக அதிரும். ஒலியில் மிக உரத்த அதிர்வெண்ணை போன் ஃபூரியர் மாற்றத்தால் கண்டறிகிறது."
+   }
+  },
+  {
+   "id": "quiz",
+   "sensor": "none",
+   "ar": "sound",
+   "goal": {
+    "en": "Quick quiz",
+    "ta": "சிறு வினாடி வினா"
+   },
+   "script": {
+    "en": "Three questions.",
+    "ta": "மூன்று கேள்விகள்."
+   },
+   "quiz": [
+    {
+     "q": {
+      "en": "Frequency is measured in…",
+      "ta": "அதிர்வெண்ணை அளக்கும் அலகு…"
+     },
+     "options": [
+      {
+       "en": "hertz",
+       "ta": "ஹெர்ட்ஸ்"
+      },
+      {
+       "en": "metres",
+       "ta": "மீட்டர்"
+      },
+      {
+       "en": "kilograms",
+       "ta": "கிலோகிராம்"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "One hertz is one vibration per second.",
+      "ta": "ஒரு ஹெர்ட்ஸ் என்பது விநாடிக்கு ஒரு அதிர்வு."
+     }
+    },
+    {
+     "q": {
+      "en": "A note of 440 Hz and one of 880 Hz are…",
+      "ta": "440 Hz ஸ்வரமும் 880 Hz ஸ்வரமும்…"
+     },
+     "options": [
+      {
+       "en": "an octave apart",
+       "ta": "ஓர் அட்டவ் இடைவெளி"
+      },
+      {
+       "en": "the same note",
+       "ta": "ஒரே ஸ்வரம்"
+      },
+      {
+       "en": "a tenth apart",
+       "ta": "பத்தில் ஒரு பங்கு இடைவெளி"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "Double the frequency is one octave higher.",
+      "ta": "இரு மடங்கு அதிர்வெண் ஓர் அட்டவ் மேலே."
+     }
+    },
+    {
+     "q": {
+      "en": "A glass with more water, tapped, sounds…",
+      "ta": "அதிக நீருள்ள குவளையைத் தட்டினால் ஒலி…"
+     },
+     "options": [
+      {
+       "en": "lower",
+       "ta": "தாழ்வாக"
+      },
+      {
+       "en": "higher",
+       "ta": "உயர்வாக"
+      },
+      {
+       "en": "exactly the same",
+       "ta": "அதே"
+      }
+     ],
+     "answer": 0,
+     "why": {
+      "en": "The extra mass makes it vibrate more slowly.",
+      "ta": "கூடுதல் நிறை மெதுவாக அதிரச் செய்கிறது."
+     }
+    }
+   ]
+  }
+ ]
+}

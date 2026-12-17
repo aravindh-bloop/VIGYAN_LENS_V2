@@ -33,7 +33,15 @@ Open an experiment from the library: tap a subject, then the **AR** entry at the
    the fit exponent between **−2 and −4** (−3 for a small dipole; a fridge magnet is not a perfect dipole).
 6. If the Magnetometer never delivers data, the Check says "No sensor data": note the phone model (the native plugin is untested).
 
-### Speed Trap, Sound Lab: not built in this round (see DECISIONS.md #47).
+### Sound Lab (microphone)
+1. A quiet room; phone a hand's length from your mouth. Start; stay silent 1 s ("Quiet, please"), then hum one steady note and hold it ~1 s; Stop.
+2. **Expect** the tallest bar and the Hz readout to follow your pitch. A hum at the low end of a voice is about **100–150 Hz** (adult) or **200–300 Hz** (child);
+   check against a tuner app or a keyboard: within **±2%** (about a quarter-tone). Note name and cents shown.
+3. A tone-generator website at **440 Hz** should read **439–441 Hz, A4**.
+4. Hum an octave higher: ratio **1.95–2.05**. Tap a glass with a spoon: a ringing tone around 1–3 kHz; add water, tap again: pitch drops.
+5. Talking or a noisy room gives "No steady note" / "too noisy". The microphone light goes off when you stop or leave the app. No sound is stored.
+
+### Speed Trap: not built (DECISIONS.md #47).
 
 ## Chemistry
 

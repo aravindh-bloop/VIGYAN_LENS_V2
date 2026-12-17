@@ -122,6 +122,7 @@ export const BUILT_IN_TAGS: Record<string, string[]> = {
   pulse: ['pulse', 'heart', 'heartbeat', 'circulation', 'blood', 'bpm'],
   clinometer: ['angle', 'height', 'tangent', 'trigonometry', 'elevation', 'triangle'],
   dice: ['dice', 'probability', 'chance', 'random', 'outcome', 'statistics'],
+  sound: ['sound', 'pitch', 'frequency', 'vibration', 'hertz', 'wave', 'note'],
 };
 /** The built-in experiment that best fits some concept words, or null. */
 export function matchBuiltInId(words: string[]): string | null {
