@@ -18,6 +18,8 @@ export type MeasureState = {
   trace?: number[];
   /** named (x, y) series for the scene's graph: e.g. field strength against distance */
   series?: Record<string, { x: number; y: number }[]>;
+  /** anything else a scene wants to draw (an image mask, ...) */
+  extra?: Record<string, unknown>;
 };
 
 export type Measurer = {
@@ -42,6 +44,8 @@ export type ExperimentModule = {
   minTrials?: number;
   /** show the live camera picture (with a square on the patch being read) while measuring */
   preview?: 'camera';
+  /** a param (percent of the picture's height) that sets the side of a square frame shown over a large camera view */
+  frameParam?: string;
   /** buttons shown while measuring; a tap calls measurer.poke(id) (e.g. "+1 cm") */
   actions?: { id: string; label: { en: string; ta: string } }[];
   /** show the params as sliders while measuring (planned experiments move through a model with them) */

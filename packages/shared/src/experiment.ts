@@ -126,6 +126,7 @@ export const BUILT_IN_TAGS: Record<string, string[]> = {
   fizz: ['reaction', 'gas', 'bubbles', 'carbon', 'dioxide', 'fizz', 'vinegar', 'rate'],
   breathing: ['breathing', 'respiration', 'lungs', 'diaphragm', 'breath', 'inhale', 'oxygen'],
   reactions: ['reaction', 'atoms', 'molecules', 'equation', 'balanced', 'conservation', 'compound'],
+  leaf: ['leaf', 'photosynthesis', 'stomata', 'chlorophyll', 'plant', 'area'],
   sound: ['sound', 'pitch', 'frequency', 'vibration', 'hertz', 'wave', 'note'],
 };
 /** The built-in experiment that best fits some concept words, or null. */

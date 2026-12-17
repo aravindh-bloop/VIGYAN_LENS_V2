@@ -193,6 +193,16 @@ export class SensorService {
     schedule();
     return () => { stopped = true; void this.setTorch(false); stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; this.cam = null; };
   }
+  /** One still picture from the open camera, at `width` pixels wide (default 320): for measurements that need more detail
+   *  than the 64×48 stream (the leaf's area). In demo mode the experiment's own simulator supplies it. */
+  snapshot(width = 320): { w: number; h: number; data: Uint8ClampedArray } | null {
+    const v = this.cam?.video; if (!v || !v.videoWidth) return null;
+    const w = width, h = Math.round((width * v.videoHeight) / v.videoWidth), c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(v, 0, 0, w, h);
+    return { w, h, data: g.getImageData(0, 0, w, h).data };
+  }
+  /** The camera's picture shape (width ÷ height), for drawing a frame that matches what is captured. */
+  get cameraAspect() { const v = this.cam?.video; return v?.videoWidth ? v.videoWidth / v.videoHeight : 4 / 3; }
   /** The camera feed, for showing the student what the phone sees (the same stream; nothing extra is opened). */
   get cameraStream() { return this.cam?.stream ?? null; }
   async setTorch(on: boolean) {

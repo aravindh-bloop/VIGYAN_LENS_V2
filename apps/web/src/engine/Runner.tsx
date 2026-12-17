@@ -280,7 +280,7 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
         <span className={`net ${online ? 'on' : 'off'}`}>{online ? '' : u('offline', lang)}</span>
         <button className="icon-btn" onClick={toggleLang} aria-label="Language">{lang === 'en' ? 'த' : 'En'}</button>
       </header>
-      <div className="stage-wrap"><div ref={stageEl} className="ar-stage dark" />{module.preview === 'camera' && <CameraPreview />}<PerfHud stage={stage} tick={hudTick} /></div>
+      <div className="stage-wrap"><div ref={stageEl} className="ar-stage dark" />{module.preview === 'camera' && <CameraPreview frame={module.frameParam ? params[module.frameParam] : undefined} />}<PerfHud stage={stage} tick={hudTick} /></div>
       <ol className="dots">{PHASES.map((p, i) => <li key={p} className={i === phaseIdx ? 'now' : i < phaseIdx ? 'past' : ''} onClick={() => i <= phaseIdx && go(i)} />)}</ol>
       <section className="lab-body">
         <div className="tutor">

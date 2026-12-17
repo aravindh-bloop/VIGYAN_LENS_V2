@@ -41,3 +41,6 @@
 .slider { display: block; margin: 8px 0 12px; } .slider input { width: 100%; accent-color: #22d3ee; }
 .ask-row { display: flex; gap: 8px; align-items: center; } .ask-row .field { margin: 0; flex: 1; background: #101a2e; color: #e6edf7; border-color: #2a3b60; }
 .note { margin-top: 0; }
+.cam-large { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); max-width: 100%; background: #000; z-index: 2; }
+.cam-large video { width: 100%; height: 100%; object-fit: fill; display: block; }
+.leaf-frame { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 2px solid #a3e635; box-shadow: 0 0 8px #a3e635; box-sizing: border-box; }
