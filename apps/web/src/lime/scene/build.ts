@@ -2,9 +2,9 @@
 // stays level in the world), tools (rod, spatula with a powder pile, filter paper, stopper, tubes), the rack, the stand and
 // the bench. Everything is generated geometry: no model files and no image textures.
 import * as THREE from 'three';
-import { Vessel, VesselShape, type VesselKind } from '../liquids';
+import type { Vessel, VesselShape } from '../liquids';
 import { glassMaterial, liquidMaterial, NEON, PROFILE_N, shadowSprite } from './materials';
-import type { Recipes, V2, V3, VesselId, VesselRecipe } from './recipes';
+import type { Recipes, V2, V3, VesselRecipe } from './recipes';
 
 const lathe = (pts: V2[], seg = 40) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 const steel = () => new THREE.MeshStandardMaterial({ color: '#c8d4de', metalness: 0.85, roughness: 0.28 });
@@ -15,6 +15,7 @@ export class VesselNode {
   readonly group = new THREE.Group();
   readonly tiltGroup = new THREE.Group();
   readonly shape: VesselShape; readonly vessel: Vessel;
+  private sediment: THREE.Mesh;
   readonly outerR: number; readonly height: number;
   tilt = 0;
   private glass: THREE.Mesh; private liquid: THREE.Mesh; private cap: THREE.Mesh; private menisc: THREE.Mesh; private shadow: THREE.Mesh;
@@ -23,9 +24,9 @@ export class VesselNode {
   /** colour of the liquid (set from its contents) */
   color = new THREE.Color('#7fd8f0');
 
-  constructor(readonly id: string, readonly kind: VesselKind, readonly recipe: VesselRecipe, fresnel = true) {
-    this.shape = new VesselShape(recipe.inner, recipe.lip);
-    this.vessel = new Vessel(id, kind, this.shape);
+  /** The visual of a vessel that the world owns: it draws `vessel` (its contents) in the shape `shape`. */
+  constructor(readonly id: string, readonly recipe: VesselRecipe, shape: VesselShape, vessel: Vessel, fresnel = true) {
+    this.shape = shape; this.vessel = vessel;
     const top = recipe.wall.reduce((m, [, y]) => Math.max(m, y), 0);
     this.height = top; this.outerR = recipe.wall.reduce((m, [r]) => Math.max(m, r), 0);
     this.gMat = glassMaterial({ fresnel });
@@ -43,6 +44,8 @@ export class VesselNode {
     this.tiltGroup.add(this.glass, this.liquid);
     if (recipe.grads?.length) this.tiltGroup.add(this.marks(recipe));
     if (recipe.ribs) this.tiltGroup.add(this.ribLines(recipe));
+    this.sediment = new THREE.Mesh(lathe([[0, 0], [0.9, 0.0006], [0.55, 0.0035], [0.2, 0.006], [0, 0.0065]].map(([r, y]) => [r! * 0.027, y!] as V2), 20), matte('#efeae0', 0.95)); this.sediment.position.y = this.shape.y0; this.sediment.visible = false;
+    this.tiltGroup.add(this.sediment);
     this.group.add(this.tiltGroup);
     // a soft contact shadow under it
     this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: shadowSprite(), transparent: true, depthWrite: false }));
@@ -68,21 +71,13 @@ export class VesselNode {
     const m = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)), new THREE.LineBasicMaterial({ color: '#cfe9f5', transparent: true, opacity: 0.5, depthWrite: false })); return m;
   }
 
-  /** The world's up-height of the liquid surface for what is in the vessel now. */
-  surfaceY(): number {
-    const th = this.tilt, wp = this.group.position;
-    return wp.y + this.shape.y0 * Math.cos(th) + this.shape.level(this.vessel.ml, th);
-  }
-  /** Where the stream leaves (the lip, in world space). */
-  lipWorld(out = new THREE.Vector3()): THREE.Vector3 { return this.tiltGroup.localToWorld(out.set(-this.recipe.lip.r, this.recipe.lip.y, 0)); }
-  /** The mouth centre in world space. */
-  mouthWorld(out = new THREE.Vector3()): THREE.Vector3 { return this.tiltGroup.localToWorld(out.set(0, this.recipe.lip.y, 0)); }
 
   /** Per frame: place the liquid for the current volume, tilt and turbidity. */
-  update(time: number, light: number, tintBy: { cloud: number; lime: number; acid: number }) {
+  update(time: number, light: number, tintBy: { cloud: number; lime: number; acid: number }, y: number) {
     this.tiltGroup.rotation.z = this.tilt;
-    this.tiltGroup.updateMatrixWorld(true);
-    const ml = this.vessel.ml, show = ml > 0.05, y = this.surfaceY();
+    this.group.updateMatrixWorld(true);
+    const solid = this.vessel.contents.solidG; this.sediment.visible = solid > 0.01; this.sediment.scale.setScalar(Math.min(1.6, 0.5 + solid * 1.2));
+    const ml = this.vessel.ml, show = ml > 0.05;
     this.liquid.visible = show; this.cap.visible = show; this.menisc.visible = show && Math.abs(this.tilt) < 0.25;
     if (!show) return;
     const col = this.color.set(tintBy.acid > 0.5 ? '#f0d9a0' : tintBy.lime > 0.3 ? '#9fe7f2' : '#8ad8f0');
@@ -92,7 +87,7 @@ export class VesselNode {
     }
     this.mInv.copy(this.tiltGroup.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(0, this.shape.y0, 0)).invert();
     (this.capMat.uniforms.uInv!.value as THREE.Matrix4).copy(this.mInv);
-    const wp = this.group.getWorldPosition(new THREE.Vector3());
+    const wp = this.group.position;
     this.cap.position.set(wp.x, y, wp.z); this.cap.scale.set(this.outerR * 3, 1, this.outerR * 3);
     this.menisc.position.set(wp.x, y, wp.z); this.menisc.scale.setScalar(Math.max(0.002, this.shape.radiusAt(Math.max(0, y - wp.y - this.shape.y0)) * 0.985));
   }
@@ -162,5 +157,3 @@ export function makeBench(r: Recipes) {
   const border = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([x, z]) => new THREE.Vector3(x, 0.0006, z))), new THREE.LineBasicMaterial({ color: NEON.cyan, transparent: true, opacity: 0.7 }));
   g.add(mat, lines, border); return g;
 }
-/** What each vessel id is for the liquid model. */
-export const KINDS: Record<VesselId, VesselKind> = { beaker: 'beaker', flask: 'flask', tube: 'tube', funnel: 'funnel', jar: 'bottle', bottle: 'bottle' };
