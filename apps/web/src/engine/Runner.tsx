@@ -65,7 +65,8 @@ function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule 
   const stageEl = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const measurer = useRef<Measurer | null>(null);
-  const paramsRef = useRef(params); paramsRef.current = params;
+  // one stable object the measurer keeps reading: the steppers change its values in place
+  const paramsRef = useRef(params); Object.assign(paramsRef.current, params);
   const phase: Phase = spec.phases[phaseIdx]!;
   const minTrials = module.minTrials ?? 1;
 
