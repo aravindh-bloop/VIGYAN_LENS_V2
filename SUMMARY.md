@@ -68,3 +68,5 @@ real input; hands (camera) or touch move the glassware; the chemistry is a scale
 - **NOT tested on a phone:** hand tracking, the microphone, the camera, orientation anchoring, performance, pack download on
   a real network, Tamil text rendering, anything visual beyond that one headless look.
 - Docs: DECISIONS.md #32-40, REAL_DEVICE_TEST_CHECKLIST.md, JUDGES_NOTES.md, PERF.md (sizes).
+- **APK:** release 12,705,183 bytes (v1.2.0: 12,649,859, so +55,324); debug 17,774,403. The AR packs are not in the APK
+  (lime-lab 3,809 B raw / 927 B brotli; hand pack 11,310,851 B over the wire, once).
