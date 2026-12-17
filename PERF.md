@@ -6,7 +6,7 @@
 
 | Budget | Target | Status |
 |---|---|---|
-| APK growth over v1.2.0 | ≤ ~1.5 MB | **Measured: +72,537 bytes** (12,649,859 → 12,722,396, signed release) |
+| APK growth over v1.2.0 | ≤ ~1.5 MB | **Measured: +78,916 bytes** (12,649,859 → 12,728,775, signed release) |
 | Cold start to interactive | as low as possible | untested on device |
 | Experiment opens from the bundle | < 300 ms | untested on device |
 | Built-in tutor step | instant (pre-baked, no network) | by construction: the text is in the spec; untested on device |

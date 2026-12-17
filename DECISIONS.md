@@ -143,8 +143,8 @@ only the Gemini API key and the Groq key, keys only on the server.
 45. **AR rules are in the stage, not in each scene**: 30 fps cap, render only when something moves or changes, loop
     stopped while the page is hidden, everything disposed on exit, pixel ratio ≤ 1.5, low-power GPU hint, no lights
     (flat neon materials). Particles, bars and pips are instanced meshes.
-46. **APK growth is measured, not estimated**: release APK 12,722,396 bytes against 12,649,859 for v1.2.0 (+72,537 bytes,
-    0.57%). The "6.4 MB" in the brief is the old debug APK of Round 1, not the baseline.
+46. **APK growth is measured, not estimated**: release APK 12,728,775 bytes against 12,649,859 for v1.2.0 (+78,916 bytes,
+    0.62%). The "6.4 MB" in the brief is the old debug APK of Round 1, not the baseline.
 47. **Built beyond P0: Sound Lab (P1)**, because it exercises the microphone path and FFT that nothing else does.
     **Not built in this round: P1 Speed Trap and Fizz Rate Lab, and P2 (Reaction Builder, Breathing Lab, Leaf Lab,
     Triangle Angle Sum).** The brief says to finish P0 fully rather than do everything partly; the engine, the sensor

@@ -17,7 +17,7 @@ sensors, AR scenes or planner calls has been run on a phone or against the live 
 | **P0 experiments** | **Pendulum** (length vs period, energy bars, phase space, prediction ghost, g) · **Magnet Hunt** · **pH Indicator Lab** · **Pulse Lab** · **Clinometer** · **Dice Probability Lab** · P1 **Sound Lab** (microphone: pitch, note, spectrum bars, wave) |
 | Offline | Built-in experiments, sensors, AR, quiz, lab record, voice: no network. An "Offline" note shows; new chapters and questions say they need the internet |
 | Performance | Budgets and the measured size change in PERF.md; `scripts/perf-report.sh`; a hidden readout (five taps on the title) |
-| Debug APK | Built (`apps/web/android/app/build/outputs/apk/debug/app-debug.apk`, 17.6 MB, debug) |
+| Debug APK | Built (`apps/web/android/app/build/outputs/apk/debug/app-debug.apk`, 17.7 MB, debug) |
 
 ## Verified by tests (simulated signals)
 
