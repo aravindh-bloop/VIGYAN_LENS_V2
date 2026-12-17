@@ -1,0 +1,256 @@
+// The nine-phase runner: ONE screen that walks any experiment (learn → predict → setup → measure → compare → analyse →
+// explore → explain → quiz → lab record) from its spec. The tutor's words come from the spec (English and Tamil,
+// pre-written), so a built-in experiment makes no network call at all.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Share } from '@capacitor/share';
+import './runner.css';
+import { PHASES, t, validateSpec, type ExperimentSpec, type Lang, type Phase, type SensorKind } from './spec';
+import type { ExperimentModule, MeasureState, Measurer } from './module';
+import { resolveExperiment } from './resolve';
+import { loadProgress, saveProgress, clearProgress, type Progress } from './progress';
+import { useOnline } from './useOnline';
+import { holdScreen, freeScreen } from './wakelock';
+import { sensors, type Channel } from '../sensors/service';
+import { Stage } from '../ar/kit/scene';
+import { getLanguage, setLanguage } from '../lib/prefs';
+import { speak, stopSpeaking } from '../lib/speech';
+import { navigate } from '../lib/nav';
+import { tap, success } from '../lib/haptics';
+import { Icon } from '../components/Icon';
+import { PerfHud } from './PerfHud';
+
+const EMPTY: MeasureState = { status: 'idle', live: {}, trials: [] };
+const channelFor = (s: SensorKind): Channel[] => (s === 'motion' || s === 'magnet' || s === 'mic' || s === 'camera' ? [s] : []);
+const UI = {
+  next: { en: 'Next', ta: 'அடுத்து' }, back: { en: 'Back', ta: 'பின்' }, start: { en: 'Start', ta: 'தொடங்கு' }, stop: { en: 'Stop', ta: 'நிறுத்து' },
+  again: { en: 'Measure again', ta: 'மீண்டும் அளவிடு' }, demo: { en: 'Demo mode', ta: 'டெமோ முறை' }, offline: { en: 'Offline: works fine', ta: 'இணைப்பு இல்லை: இயங்கும்' },
+  noSensor: { en: 'This phone did not send data from the sensor. You can try again, or use the demo mode.', ta: 'சென்சாரிடமிருந்து தரவு வரவில்லை. மீண்டும் முயலலாம், அல்லது டெமோ முறையைப் பயன்படுத்தலாம்.' },
+  predicted: { en: 'You predicted', ta: 'உங்கள் ஊகம்' }, measured: { en: 'The phone measured', ta: 'போன் அளந்தது' }, noGuess: { en: 'You skipped the guess. Next time, guess first: it makes the result mean more.', ta: 'நீங்கள் ஊகிக்கவில்லை. அடுத்த முறை முதலில் ஊகியுங்கள்.' },
+  record: { en: 'Lab record', ta: 'ஆய்வுப் பதிவு' }, share: { en: 'Share', ta: 'பகிர்' }, restart: { en: 'Do it again', ta: 'மீண்டும் செய்' }, score: { en: 'Quiz score', ta: 'வினாடி வினா மதிப்பெண்' },
+  trials: { en: 'trials', ta: 'முயற்சிகள்' }, needMore: { en: 'Finish at least', ta: 'குறைந்தது இத்தனை முடிக்கவும்' }, home: { en: 'Done', ta: 'முடிந்தது' },
+};
+const u = (k: keyof typeof UI, lang: Lang) => UI[k][lang];
+
+export function Runner({ id }: { id: string }) {
+  const [loaded, setLoaded] = useState<{ spec: ExperimentSpec; module: ExperimentModule } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let off = false;
+    resolveExperiment(id).then((l) => {
+      const problems = validateSpec(l.spec);
+      if (problems.length) throw new Error(`This experiment is not valid: ${problems[0]}`);
+      if (!off) setLoaded(l);
+    }).catch((e) => !off && setError(String(e?.message ?? e)));
+    return () => { off = true; };
+  }, [id]);
+  if (error) return <main className="page"><div className="card error" style={{ marginTop: 16 }}><h2>Could not open</h2><p>{error}</p><button className="btn" onClick={() => navigate('/')}>Back</button></div></main>;
+  if (!loaded) return <main className="page"><div className="card"><span className="skeleton-line" /><span className="skeleton-line w70" /></div></main>;
+  return <Lab key={id} spec={loaded.spec} module={loaded.module} />;
+}
+
+function Lab({ spec, module }: { spec: ExperimentSpec; module: ExperimentModule }) {
+  const [lang, setLang] = useState<Lang>(getLanguage());
+  const [prog, setProg] = useState<Progress>(() => loadProgress(spec.id));
+  const [phaseIdx, setPhaseIdx] = useState(() => Math.min(prog.phase, PHASES.length - 1));
+  const [record, setRecord] = useState(false);
+  const [m, setM] = useState<MeasureState>(EMPTY);
+  const [params, setParams] = useState<Record<string, number>>(() => Object.fromEntries((module.params ?? []).map((p) => [p.key, p.start])));
+  const [probe, setProbe] = useState<'idle' | 'checking' | 'ok' | 'missing'>('idle');
+  const [demo, setDemo] = useState(sensors.isDemo);
+  const [quizAt, setQuizAt] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [right, setRight] = useState(prog.quiz?.right ?? 0);
+  const online = useOnline();
+  const stageEl = useRef<HTMLDivElement>(null);
+  const stage = useRef<Stage | null>(null);
+  const measurer = useRef<Measurer | null>(null);
+  const paramsRef = useRef(params); paramsRef.current = params;
+  const phase: Phase = spec.phases[phaseIdx]!;
+  const minTrials = module.minTrials ?? 1;
+
+  // ---- lifetime: the measurer, the scene, the screen lock; everything is released on exit
+  useEffect(() => {
+    holdScreen();
+    const me = module.createMeasurer({ sensors, spec, lang, params: paramsRef.current });
+    measurer.current = me;
+    let tick = 0, latest = me.state;
+    const off = me.subscribe((s) => {
+      latest = s;
+      stage.current?.setInput({ measure: s });
+      if (!tick) tick = window.setTimeout(() => { tick = 0; setM(latest); }, 100); // React sees ~10 updates a second; the scene sees all
+    });
+    const st = new Stage(stageEl.current!, module.createScene(), { measure: me.state, phase: spec.phases[phaseIdx]!.ar, prediction: prog.prediction, params: paramsRef.current, tilt: { pitch: 0, roll: 0, yaw: 0 } });
+    stage.current = st;
+    return () => { off(); clearTimeout(tick); me.stop(); st.dispose(); stage.current = null; sensors.release(); freeScreen(); stopSpeaking(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---- entering a phase: allow only its sensor, stop the previous one, set the scene, say the words
+  useEffect(() => {
+    measurer.current?.stop();
+    sensors.claim(channelFor(phase.sensor));
+    stage.current?.setInput({ phase: phase.ar, prediction: prog.prediction, params });
+    void speak(t(phase.script, lang), lang);
+    const next = { ...prog, phase: phaseIdx };
+    setProg(next); saveProgress(spec.id, next);
+    return () => stopSpeaking();
+  }, [phaseIdx, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { stage.current?.setInput({ params, prediction: prog.prediction }); }, [params, prog.prediction]);
+
+  const go = useCallback((i: number) => { tap(); setPhaseIdx(Math.max(0, Math.min(PHASES.length - 1, i))); setRecord(false); }, []);
+  const toggleLang = () => { const l: Lang = lang === 'en' ? 'ta' : 'en'; setLanguage(l); setLang(l); };
+  const setDemoMode = (on: boolean) => { sensors.setDemo(on); setDemo(on); setProbe(on ? 'ok' : 'idle'); };
+
+  async function check() {
+    const ch = channelFor(phase.sensor)[0];
+    if (!ch) { setProbe('ok'); return; }
+    setProbe('checking');
+    setProbe((await sensors.probe(ch)) ? 'ok' : 'missing');
+    sensors.stopAll();
+  }
+  async function begin() { tap(); await measurer.current!.start(); }
+  const finishedTrials = m.trials.length;
+  const canLeave = (phase.id !== 'measure' && phase.id !== 'explore') || finishedTrials >= minTrials || phase.id === 'explore';
+  const q = spec.phases[8]!.quiz!;
+
+  // ---- parts of the screen
+  const ask = phase.ask;
+  const truth = ask?.kind === 'number' ? (m.result?.[ask.truth] ?? m.trials[m.trials.length - 1]?.[ask.truth]) : undefined;
+
+  function body() {
+    switch (phase.id) {
+      case 'predict': return ask ? (
+        <div className="card">
+          <b>{t(ask.prompt, lang)}</b>
+          {ask.kind === 'choice' ? (
+            <div className="opts">{ask.options.map((o, i) => <button key={i} className={`opt ${prog.prediction === i ? 'on' : ''}`} onClick={() => { tap(); const p = { ...prog, prediction: i }; setProg(p); saveProgress(spec.id, p); }}>{t(o, lang)}</button>)}</div>
+          ) : (
+            <div className="stepper">
+              <button className="icon-btn" onClick={() => bump(-ask.step)} aria-label="Less">−</button>
+              <output>{(prog.prediction ?? ask.start).toFixed(ask.step < 1 ? 1 : 0)} <small>{ask.unit}</small></output>
+              <button className="icon-btn" onClick={() => bump(ask.step)} aria-label="More">+</button>
+            </div>
+          )}
+        </div>
+      ) : null;
+      case 'setup': return (
+        <>
+          {(module.params ?? []).map((p) => (
+            <div className="card" key={p.key}>
+              <b>{t(p.label, lang)}</b>
+              <div className="stepper">
+                <button className="icon-btn" onClick={() => setParams({ ...params, [p.key]: Math.max(p.min, +(params[p.key]! - p.step).toFixed(3)) })}>−</button>
+                <output>{params[p.key]} <small>{p.unit}</small></output>
+                <button className="icon-btn" onClick={() => setParams({ ...params, [p.key]: Math.min(p.max, +(params[p.key]! + p.step).toFixed(3)) })}>+</button>
+              </div>
+            </div>
+          ))}
+          <div className="card">
+            <div className="row-between">
+              <b>{phase.sensor === 'none' || phase.sensor === 'touch' ? '✓' : probe === 'ok' ? '✓ Sensor ready' : probe === 'checking' ? 'Checking the sensor…' : probe === 'missing' ? '✗ No sensor data' : 'Check the sensor'}</b>
+              {phase.sensor !== 'none' && phase.sensor !== 'touch' && probe !== 'ok' && <button className="btn small-btn" onClick={() => void check()} disabled={probe === 'checking'}>Check</button>}
+            </div>
+            {probe === 'missing' && <p className="warn">{u('noSensor', lang)}</p>}
+            <label className="switch"><input type="checkbox" checked={demo} onChange={(e) => setDemoMode(e.target.checked)} /> {u('demo', lang)}</label>
+          </div>
+        </>
+      );
+      case 'measure': case 'explore': return (
+        <div className="card">
+          <Readout m={m} lang={lang} />
+          <div className="row">
+            {m.status === 'running' || m.status === 'calibrating' ? <button className="btn big" onClick={() => measurer.current!.stop()}><Icon name="close" /> {u('stop', lang)}</button>
+              : <button className="btn primary big" onClick={() => void begin()}><Icon name="play" /> {finishedTrials ? u('again', lang) : u('start', lang)}</button>}
+          </div>
+          {m.hint && <p className={m.status === 'failed' ? 'warn' : 'muted'}>{t(m.hint, lang)}</p>}
+          {finishedTrials > 0 && <small className="muted">{finishedTrials} {u('trials', lang)}</small>}
+          {module.params && phase.id === 'explore' && null}
+        </div>
+      );
+      case 'compare': return (
+        <div className="card">
+          {prog.prediction === undefined || !ask && !spec.phases[1]!.ask ? <p>{u('noGuess', lang)}</p> : compare()}
+        </div>
+      );
+      case 'analyse': return <div className="card"><ul className="lines">{module.record(m.trials.length ? m : { ...m, trials: prog.trials }, lang).map((l, i) => <li key={i}>{l}</li>)}</ul></div>;
+      case 'quiz': return record ? recordCard() : quizCard();
+      default: return null;
+    }
+  }
+  function bump(d: number) {
+    const a = spec.phases[1]!.ask; if (a?.kind !== 'number') return;
+    const v = Math.min(a.max, Math.max(a.min, +((prog.prediction ?? a.start) + d).toFixed(3)));
+    const p = { ...prog, prediction: v }; setProg(p); saveProgress(spec.id, p);
+  }
+  function compare() {
+    const a = spec.phases[1]!.ask!;
+    const last = m.trials[m.trials.length - 1] ?? prog.trials[prog.trials.length - 1];
+    if (a.kind === 'choice') return <p>{u('predicted', lang)}: <b>{t(a.options[prog.prediction!]!, lang)}</b>{a.right !== undefined && (prog.prediction === a.right ? ' ✓' : ` ✗ → ${t(a.options[a.right]!, lang)}`)}</p>;
+    const meas = last?.[a.truth];
+    if (meas === undefined) return <p className="muted">{u('measured', lang)}: –</p>;
+    const off = Math.abs(prog.prediction! - meas) / Math.max(Math.abs(meas), 1e-9) * 100;
+    return <p>{u('predicted', lang)}: <b>{prog.prediction!.toFixed(2)} {a.unit}</b><br />{u('measured', lang)}: <b>{meas.toFixed(2)} {a.unit}</b><br /><span className={off < 15 ? 'good' : 'warn'}>{off.toFixed(0)}%</span></p>;
+  }
+  function quizCard() {
+    const item = q[quizAt];
+    if (!item) return (
+      <div className="card"><b>{u('score', lang)}: {right} / {q.length}</b><div className="row"><button className="btn primary big" onClick={() => { const p = { ...prog, quiz: { right, of: q.length } }; setProg(p); saveProgress(spec.id, p); success(); setRecord(true); }}><Icon name="doc" /> {u('record', lang)}</button></div></div>
+    );
+    return (
+      <div className="card">
+        <b>{quizAt + 1}/{q.length}. {t(item.q, lang)}</b>
+        <div className="opts">{item.options.map((o, i) => <button key={i} disabled={picked !== null} className={`opt ${picked === null ? '' : i === item.answer ? 'right' : i === picked ? 'wrong' : ''}`} onClick={() => { setPicked(i); if (i === item.answer) setRight((r) => r + 1); (i === item.answer ? success : tap)(); }}>{t(o, lang)}</button>)}</div>
+        {picked !== null && <><p className="muted">{t(item.why, lang)}</p><button className="btn primary" onClick={() => { setPicked(null); setQuizAt(quizAt + 1); }}>{u('next', lang)}</button></>}
+      </div>
+    );
+  }
+  function recordText() {
+    const lines = [`${t(spec.title, lang)} · ${u('record', lang)}`, spec.formula ?? '', ...module.record({ ...EMPTY, trials: m.trials.length ? m.trials : prog.trials, result: m.result }, lang)];
+    if (prog.quiz) lines.push(`${u('score', lang)}: ${prog.quiz.right}/${prog.quiz.of}`);
+    return lines.filter(Boolean).join('\n');
+  }
+  function recordCard() {
+    return (
+      <div className="card record">
+        <h3>{t(spec.title, lang)}</h3>
+        <pre>{recordText()}</pre>
+        <div className="row">
+          <button className="btn" onClick={() => void Share.share({ title: t(spec.title, lang), text: recordText() }).catch(() => {})}>{u('share', lang)}</button>
+          <button className="btn" onClick={() => { clearProgress(spec.id); navigate('/'); }}>{u('home', lang)}</button>
+        </div>
+      </div>
+    );
+  }
+
+  const title = useMemo(() => t(spec.title, lang), [spec, lang]);
+  return (
+    <main className="lab-run">
+      <header className="topbar dark">
+        <button className="icon-btn" onClick={() => navigate('/')} aria-label="Back"><Icon name="back" /></button>
+        <span className="topbar-title">{title}</span>
+        <span className={`net ${online ? 'on' : 'off'}`}>{online ? '' : u('offline', lang)}</span>
+        <button className="icon-btn" onClick={toggleLang} aria-label="Language">{lang === 'en' ? 'த' : 'En'}</button>
+      </header>
+      <div className="stage-wrap"><div ref={stageEl} className="ar-stage dark" /><PerfHud stage={stage} /></div>
+      <ol className="dots">{PHASES.map((p, i) => <li key={p} className={i === phaseIdx ? 'now' : i < phaseIdx ? 'past' : ''} onClick={() => i <= phaseIdx && go(i)} />)}</ol>
+      <section className="lab-body">
+        <div className="tutor">
+          <small className="goal">{phaseIdx + 1}/9 · {t(phase.goal, lang)}</small>
+          <p lang={lang}>{t(phase.script, lang)}</p>
+          <button className="icon-btn small" onClick={() => void speak(t(phase.script, lang), lang)} aria-label="Read aloud"><Icon name="sound" size={20} /></button>
+        </div>
+        {body()}
+      </section>
+      <footer className="lab-nav">
+        <button className="btn" disabled={phaseIdx === 0} onClick={() => go(phaseIdx - 1)}><Icon name="back" /> {u('back', lang)}</button>
+        {phase.id !== 'quiz' && <button className="btn primary" disabled={!canLeave && phase.id === 'measure'} onClick={() => go(phaseIdx + 1)}>{!canLeave && phase.id === 'measure' ? `${u('needMore', lang)} ${minTrials}` : u('next', lang)} <Icon name="next" /></button>}
+      </footer>
+    </main>
+  );
+}
+
+function Readout({ m, lang }: { m: MeasureState; lang: Lang }) {
+  const keys = Object.keys(m.live);
+  if (!keys.length) return <div className="readout muted">{m.status === 'calibrating' ? '…' : '–'}</div>;
+  void lang;
+  return <div className="readout">{keys.slice(0, 4).map((k) => <span key={k}><small>{k}</small><b>{Number.isInteger(m.live[k]) ? m.live[k] : m.live[k]!.toFixed(2)}</b></span>)}</div>;
+}

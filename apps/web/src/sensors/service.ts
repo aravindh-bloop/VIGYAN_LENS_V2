@@ -32,7 +32,7 @@ const Native = isNative ? registerPlugin<NativeSensors>('VigyanSensors') : null;
 type Stopper = () => void;
 
 export class SensorService {
-  private allowed = new Set<Channel>();
+  private allowed: Set<Channel> | null = null;
   private listeners: { [C in Channel]: Set<(s: any) => void> } = { motion: new Set(), magnet: new Set(), mic: new Set(), camera: new Set() };
   private stoppers: Partial<Record<Channel, Stopper>> = {};
   private sims: { [C in Channel]?: Sim<C> } = {};
@@ -50,7 +50,7 @@ export class SensorService {
   /** Which channels the open experiment may use. Anything else is refused. */
   claim(channels: Channel[]) { this.stopAll(); this.allowed = new Set(channels); }
   /** The experiment ended: stop everything and forget its simulators. */
-  release() { this.stopAll(); this.allowed.clear(); this.sims = {}; this.setTorch(false); }
+  release() { this.stopAll(); this.allowed = null; this.sims = {}; this.setTorch(false); }
   setDemo(on: boolean) { this.demo = on; this.onChange.forEach((f) => f()); }
   get isDemo() { return this.demo; }
   /** An experiment registers what each channel would produce in the demo. */
@@ -80,7 +80,7 @@ export class SensorService {
   // ---- listening
   /** Listen to a channel; the returned function stops listening (and the channel, if nobody else is). */
   on<C extends Channel>(c: C, fn: (s: Payload[C]) => void, o: { noSim?: boolean } = {}): () => void {
-    if (!this.allowed.has(c) && this.allowed.size) { console.warn(`[sensors] ${c} is not claimed by this experiment`); return () => {}; }
+    if (this.allowed && !this.allowed.has(c)) { console.warn(`[sensors] ${c} is not claimed by this experiment`); return () => {}; }
     const set = this.listeners[c];
     set.add(fn);
     if (set.size === 1) void this.begin(c, o.noSim ?? false);

@@ -36,6 +36,8 @@ export type ExperimentModule = {
   createMeasurer(ctx: MeasureContext): Measurer;
   /** the AR scene */
   createScene(): ArScene;
+  /** trials needed before the student may move on from the measuring phases (default 1) */
+  minTrials?: number;
   /** inputs the student sets in the setup phase (a distance, a length): shown as steppers by the runner */
   params?: { key: string; label: { en: string; ta: string }; unit: string; min: number; max: number; step: number; start: number }[];
   /** the sentence on the lab record: results in words */

@@ -1,6 +1,7 @@
 // The app's screens and where each lives:
 //   /                      library (home)        /scan      scan a page        /settings
 //   /chapter/<id>          a chapter             /chapter/<id>/explore         /world  Show & Learn
+//   /lab/<id>             an experiment from the engine (src/experiments)
 //   /x/<lessonId>          a lesson              /x/<id>/lab    the experiment  /x/<id>/record  the result
 // A photographed page, a PDF page or a typed idea all open as a lesson.
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
@@ -20,14 +21,17 @@ const LabView = lazy(() => import('./views/LabView').then((m) => ({ default: m.L
 const WorldView = lazy(() => import('./world/WorldView').then((m) => ({ default: m.WorldView })));
 const ExploreView = lazy(() => import('./chapter/ExploreView').then((m) => ({ default: m.ExploreView })));
 const ChapterView = lazy(() => import('./chapter/ChapterView').then((m) => ({ default: m.ChapterView })));
+const Runner = lazy(() => import('./engine/Runner').then((m) => ({ default: m.Runner })));
 const RecordView = lazy(() => import('./views/RecordView').then((m) => ({ default: m.RecordView })));
 
 type Route =
   | { name: 'home' | 'scan' | 'settings' | 'world' | 'explore' }
-  | { name: 'chapter' | 'lesson' | 'lab' | 'record'; id: string };
+  | { name: 'chapter' | 'lesson' | 'lab' | 'record' | 'xlab'; id: string };
 
 function routeFromAddress(): Route {
   const path = location.pathname.replace(/\/+$/, '') || '/';
+  const xlab = /^\/lab\/([^/]+)$/.exec(path);
+  if (xlab) return { name: 'xlab', id: decodeURIComponent(xlab[1]!) };
   const lesson = /^\/x\/([^/]+)(?:\/(lab|record))?$/.exec(path);
   if (lesson) return { name: (lesson[2] as 'lab' | 'record' | undefined) ?? 'lesson', id: decodeURIComponent(lesson[1]!) };
   const chapter = /^\/chapter\/([^/]+)(\/explore)?$/.exec(path);
@@ -94,6 +98,7 @@ export function App() {
       case 'settings': return <SettingsView onBack={() => navigate('/')} />;
       case 'lesson': return <LessonView onBack={goHome} onRetry={() => { lesson.reset(); navigate('/scan'); }} />;
       case 'lab': return <LabView lessonId={route.id} />;
+      case 'xlab': return <Runner id={route.id} />;
       case 'record': return <RecordView lessonId={route.id} />;
       case 'chapter': return <ChapterView />;
       case 'explore': return <ExploreView />;
