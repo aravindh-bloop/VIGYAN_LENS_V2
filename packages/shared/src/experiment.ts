@@ -124,6 +124,7 @@ export const BUILT_IN_TAGS: Record<string, string[]> = {
   dice: ['dice', 'probability', 'chance', 'random', 'outcome', 'statistics'],
   speedtrap: ['speed', 'velocity', 'distance', 'motion', 'gate', 'speedometer'],
   fizz: ['reaction', 'gas', 'bubbles', 'carbon', 'dioxide', 'fizz', 'vinegar', 'rate'],
+  breathing: ['breathing', 'respiration', 'lungs', 'diaphragm', 'breath', 'inhale', 'oxygen'],
   sound: ['sound', 'pitch', 'frequency', 'vibration', 'hertz', 'wave', 'note'],
 };
 /** The built-in experiment that best fits some concept words, or null. */
